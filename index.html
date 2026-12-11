@@ -314,8 +314,6 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
  .audio-sentence-list .range{grid-column:2;grid-row:2;max-width:175px}
  .audio-sentence-list .row-actions{grid-column:3;grid-row:1}
 }
-.tts-summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.tts-summary .btn[aria-pressed=true]{background:#fff4dd;border-color:#eed7ab;color:#875523}
 .tts-page .drawer-head{padding-block:14px}
 .tts-page .tts-page-head,.tts-page .content{max-width:1440px;margin-inline:auto}
 .tts-page-head{display:flex;align-items:center;justify-content:space-between;gap:10px 16px}
@@ -931,15 +929,13 @@ function setManagerFilter(value){
 }
 function renderAudioManager(){
  const assets=managerAssets();
- const missing=assets.filter(asset=>!recordFor(asset).uploaded).length;
  const filters={all:'全部',...managerStatusLabels()};
  const done=assets.filter(asset=>recordFor(asset).result).length;
  const visible=managerFilter==='all'?assets:assets.filter(asset=>assetState(recordFor(asset))===managerFilter);
  $('head').innerHTML=`<div class="manager-heading"><div><h1 id="manager-title">音频管理</h1><p class="title-sub">${esc(catalogEntry().name)}</p></div>
  ${act('close-manager',icon('close'),'icon-btn close','','id="manager-close" aria-label="关闭音频管理"')}</div>`;
  $('content').innerHTML=`<section class="card manager-panel" aria-label="当前题库的音频">
- <div class="manager-bar"><div class="tts-summary"><p><b>${assets.length} ${bank==='toefl'?'条音频条目':'段音频'}</b>${isSpeakingCatalog()?'':` · <span id="manager-split-count">${done}</span> 段已分句`}</p>
- ${bank==='toefl'?act('filter-missing',`缺音频 ${missing} 条`,'btn small','','aria-pressed="'+(managerFilter==='missing')+'"'):''}</div>
+ <div class="manager-bar"><p><b>${assets.length} ${bank==='toefl'?'条音频条目':'段音频'}</b>${isSpeakingCatalog()?'':` · <span id="manager-split-count">${done}</span> 段已分句`}</p>
  <label class="manager-filter" for="asset-filter">筛选 <select id="asset-filter">${Object.entries(filters).map(([value,text])=>`<option value="${value}" ${value===managerFilter?'selected':''}>${text}</option>`).join('')}</select></label></div>
  ${visible.length?`<ul class="manager-assets">${visible.map(asset=>{
   const rec=recordFor(asset);
@@ -1805,7 +1801,6 @@ document.addEventListener('click',e=>{
   case 'manage-audio':openAudioManager();break;
   case 'close-manager':closeAudioManager();break;
   case 'manager-restore':setScreen('manager');break;
-  case 'filter-missing':setManagerFilter(managerFilter==='missing'?'all':'missing');$('content').querySelector('[data-act=filter-missing]').focus();break;
   case 'open-tts':openTts(assetByKey.get(trigger.dataset.asset));break;
   case 'tts-parse':parseDialogue();break;
   case 'tts-back':leaveTts();break;
