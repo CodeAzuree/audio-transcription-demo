@@ -312,22 +312,10 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
  .audio-sentence-list .range{grid-column:2;grid-row:2;max-width:175px}
  .audio-sentence-list .row-actions{grid-column:3;grid-row:1}
 }
-.manager-tabs{display:flex;gap:22px;margin:0 0 16px;border-bottom:1px solid var(--line)}
-.manager-tabs button{min-height:42px;padding:0 3px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-weight:650}
-.manager-tabs button[aria-pressed=true]{color:var(--blue);border-bottom-color:var(--blue)}
 .tts-summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .tts-summary .btn[aria-pressed=true]{background:#fff4dd;border-color:#eed7ab;color:#875523}
-.tts-assets{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:white}
-.tts-grid{display:grid;grid-template-columns:minmax(190px,1.5fr) minmax(68px,.5fr) minmax(78px,.6fr) minmax(168px,1fr);align-items:center;gap:12px;padding:12px 15px}
-.tts-list-head{background:#f3f6fc;color:var(--muted);font-size:12px;font-weight:650}
-.tts-grid+.tts-grid{border-top:1px solid var(--line)}
-.tts-grid .asset-actions{justify-content:flex-end;flex-wrap:wrap}
-.tts-grid .asset-actions button{white-space:nowrap}
-.tts-grid .asset-file{margin-top:3px}
-.tts-grid .pill{width:max-content;max-width:100%;white-space:nowrap}
 .tts-page .drawer-body{overflow:auto;display:block}
-.tts-page .content{max-width:1200px}
-.tts-workbench{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.tts-workbench{display:grid;flex:none;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
 .tts-side{display:grid;gap:14px;min-width:0}
 .tts-card{min-width:0;padding:17px 18px}
 .tts-card h2{font-size:16px}
@@ -357,11 +345,13 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
 .tts-recording-original textarea{margin-top:0;min-height:105px}
 .tts-page .drawer-footer{justify-content:space-between}
 .tts-footer-note{color:var(--muted);font-size:12px}
-@media(max-width:880px){.tts-workbench{grid-template-columns:1fr}.tts-page .content{display:block}}
+@media(max-width:880px){.tts-workbench{grid-template-columns:1fr}}
 @media(max-width:690px){
- .tts-list-head{display:none}.tts-grid{grid-template-columns:auto auto 1fr;gap:7px 9px;padding:12px}.tts-grid .tts-row-title,.tts-grid .asset-actions{grid-column:1/-1}.tts-grid .asset-actions{justify-content:flex-start}.tts-grid .asset-file{font-size:11px}
  .tts-page .drawer-footer{flex-wrap:wrap;gap:7px}.tts-footer-note{flex:1 0 100%}.tts-page .footer-actions{margin-left:auto}.tts-card{padding:14px}
 }
+.audio-workbench-bread{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.audio-workbench-bread .btn{min-height:32px}
+.asset-original-preview{margin:0;padding:8px 10px;border-radius:7px;background:#f5f7fb;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 
 .demo-startup{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center}
 .demo-startup[hidden]{display:none}
@@ -542,7 +532,7 @@ function selectAsset(asset){
  endLimit=round(D);
  file=filenameFor(asset);
  audioURL=sourceURL(asset);
- media.src=audioURL;
+ if(audioURL)media.src=audioURL;else media.removeAttribute('src');
  zoomSpans=[4,8,16,32,64,D].filter((span,i,levels)=>i===levels.length-1||span<D);
  defaultZoom=zoomSpans.indexOf(16)>=0?zoomSpans.indexOf(16):zoomSpans.length-1;
 }
@@ -552,8 +542,8 @@ function saveDraft(){
   drafts.set(activeAsset.key,{rows,sourceOriginal,transcriptDraft,picked,dirty});
  }else drafts.delete(activeAsset.key);
 }
-function openSplit(asset,origin){
- if(origin==='manager')managerScrollTop=$('body').scrollTop;
+function openSplit(asset,origin,{rememberScroll=true}={}){
+ if(origin==='manager'&&rememberScroll)managerScrollTop=$('body').scrollTop;
  if(screen==='editor')captureEditor();
  returnScreen=origin;
  selectAsset(asset);
@@ -579,6 +569,9 @@ function openSplit(asset,origin){
 }
 function backFromSplit(){
  saveDraft();
+ returnToAudioOwner();
+}
+function returnToAudioOwner(){
  setScreen(returnScreen);
  if(returnScreen==='manager'){
   $('body').scrollTop=managerScrollTop;
@@ -719,16 +712,19 @@ function audioStatus(text,complete=false){
 }
 function assetButtons(asset,{locate=false}={}){
  const attr=`data-asset="${asset.key}"`;
- return `${act('open-asset-split','音频转写','btn small soft','',attr)}
+ const record=recordFor(asset);
+ const primary=record.uploaded?act('open-asset-split','音频转写','btn small soft','',attr):act('open-tts','生成音频','btn small soft','',record.original.trim()?attr:`${attr} disabled`);
+ return `${primary}
  ${locate?act('locate-asset','查看题目','link-button','',attr):''}`;
 }
 function assetStatus(record){
  const state=assetState(record);
- const style={none:'neutral',original:'original',split:'green'}[state];
- return `<span class="pill asset-status ${style}">${assetStates[state]}</span>`;
+ const style={missing:'amber',none:'neutral',original:'original',split:'green'}[state];
+ return `<span class="pill asset-status ${style}">${state==='missing'?'缺音频':assetStates[state]}</span>`;
 }
 const assetStates={none:'无原文',original:'有原文',split:'已分句'};
 function assetState(record){
+ if(!record.uploaded)return 'missing';
  if(record.result)return 'split';
  return record.original?.trim()?'original':'none';
 }
@@ -739,11 +735,10 @@ function transcriptJobLabel(key){
 }
 function updateManagerJob(key){
  if(screen!=='manager')return;
- if(managerTab==='tts'){renderTtsList();return}
  const asset=assetByKey.get(key);
  if(asset.bank!==bank)return;
  const record=recordFor(asset);
- const assets=audioAssets.filter(item=>item.bank===bank&&recordFor(item).uploaded);
+ const assets=managerAssets();
  $('manager-split-count').textContent=assets.filter(item=>recordFor(item).result).length;
  const slot=$('content').querySelector(`[data-transcript-job="${key}"]`);
  const visible=managerFilter==='all'||assetState(record)===managerFilter;
@@ -776,8 +771,6 @@ function prepareCatalogUnderlay(){
  }
 }
 function openAudioManager(){
- managerTab=bank==='toefl'?'tts':'transcription';
- ttsMissingOnly=false;
  managerFilter='all';
  managerOpenAsset=null;
  $('catalog-underlay').replaceChildren();
@@ -789,19 +782,29 @@ function closeAudioManager(){
  $('catalog-rows').querySelector('[data-act=catalog-more]')?.focus({preventScroll:true});
 }
 function focusManagerAsset(options){
- const button=$('content').querySelector(`[data-act=open-asset-split][data-asset="${activeAsset.key}"]`);
- if(button)button.focus(options);else $('manager-close').focus({preventScroll:true});
+ const button=$('content').querySelector(`[data-asset-row="${activeAsset.key}"] .asset-actions .btn:not(:disabled)`);
+ (button||$('asset-filter')||$('manager-close')).focus(options);
+}
+function managerAssets(){
+ return bank==='toefl'?toeflAudioAssets:audioAssets.filter(asset=>asset.bank===bank&&recordFor(asset).uploaded);
+}
+function setManagerFilter(value){
+ managerFilter=value;
+ $('content').querySelectorAll('audio').forEach(player=>player.pause());
+ renderAudioManager();
 }
 function renderAudioManager(){
- const assets=audioAssets.filter(asset=>asset.bank===bank&&recordFor(asset).uploaded);
+ const assets=managerAssets();
+ const missing=assets.filter(asset=>!recordFor(asset).uploaded).length;
+ const filters=bank==='toefl'?{all:'全部',missing:'缺音频',...assetStates}:{all:'全部',...assetStates};
  const done=assets.filter(asset=>recordFor(asset).result).length;
  const visible=managerFilter==='all'?assets:assets.filter(asset=>assetState(recordFor(asset))===managerFilter);
  $('head').innerHTML=`<div class="manager-heading"><div><h1 id="manager-title">音频管理</h1><p class="title-sub">${esc(catalogEntry().name)}</p></div>
  ${act('close-manager',icon('close'),'icon-btn close','','id="manager-close" aria-label="关闭音频管理"')}</div>`;
- if(bank==='toefl'&&managerTab==='tts'){renderTtsList();return}
- $('content').innerHTML=`${renderManagerTabs()}<section class="card manager-panel" aria-label="当前题库的音频">
- <div class="manager-bar"><p><b>${assets.length} 段音频</b> · <span id="manager-split-count">${done}</span> 段已分句</p>
- <label class="manager-filter" for="asset-filter">筛选 <select id="asset-filter">${Object.entries({all:'全部',...assetStates}).map(([value,text])=>`<option value="${value}" ${value===managerFilter?'selected':''}>${text}</option>`).join('')}</select></label></div>
+ $('content').innerHTML=`<section class="card manager-panel" aria-label="当前题库的音频">
+ <div class="manager-bar"><div class="tts-summary"><p><b>${assets.length} ${bank==='toefl'?'条音频条目':'段音频'}</b> · <span id="manager-split-count">${done}</span> 段已分句</p>
+ ${bank==='toefl'?act('filter-missing',`缺音频 ${missing} 条`,'btn small','','aria-pressed="'+(managerFilter==='missing')+'"'):''}</div>
+ <label class="manager-filter" for="asset-filter">筛选 <select id="asset-filter">${Object.entries(filters).map(([value,text])=>`<option value="${value}" ${value===managerFilter?'selected':''}>${text}</option>`).join('')}</select></label></div>
  ${visible.length?`<ul class="manager-assets">${visible.map(asset=>{
   const rec=recordFor(asset);
   const name=asset.kind==='part'?catalogEntry().name:asset.path;
@@ -811,7 +814,7 @@ function renderAudioManager(){
   <button type="button" class="asset-toggle" data-act="toggle-asset" data-asset="${asset.key}" aria-expanded="${expanded}" aria-controls="asset-panel-${asset.key}">
   <span class="asset-disclosure">${icon('chevron','small-ico')}</span><span class="asset-summary"><span class="asset-title"><span class="asset-path">${esc(name)}</span>${assetStatus(rec)}</span><span class="asset-file">${esc(type)}<span class="asset-job" role="status" data-transcript-job="${asset.key}" ${transcriptJobLabel(asset.key)?'':'hidden'}>${transcriptJobLabel(asset.key)}</span></span></span></button>
   <div class="asset-actions">${assetButtons(asset,{locate:true})}</div></div>
-  <div class="asset-panel" id="asset-panel-${asset.key}" ${expanded?'':'hidden'}>${filePlayer(asset,{defer:!expanded})}</div></li>`;
+  <div class="asset-panel" id="asset-panel-${asset.key}" ${expanded?'':'hidden'}>${rec.uploaded?filePlayer(asset,{defer:!expanded}):`<p class="asset-original-preview">${esc(rec.original)}</p>`}</div></li>`;
  }).join('')}</ul>`:`<p class="card empty-assets">${assets.length?'没有符合筛选条件的音频':'当前题库暂无音频'}</p>`}</section>`;
 }
 function toggleManagerAsset(asset){
@@ -823,6 +826,7 @@ function toggleManagerAsset(asset){
   button.setAttribute('aria-expanded',String(open));
   button.closest('.manager-asset').dataset.expanded=String(open);
   panel.hidden=!open;
+  if(!audio)return;
   if(open&&!audio.getAttribute('src')){
    const url=sourceURL(asset);
    audio.src=url;
@@ -912,21 +916,20 @@ function setScreen(next,{scroll=true}={}){
  }
  if(generationPage){
   $('head').classList.remove('editor-head');
-  renderTtsConfig();
+  zoomLevel=defaultZoom;
+  renderTtsWorkspace();
   if(scroll)$('body').scrollTop=0;
-  $('tts-title').focus({preventScroll:true});
+  $('audio-screen-title').focus({preventScroll:true});
   return;
  }
  zoomLevel=screen==='result'?defaultZoom:zoomSpans.length-1;previousCursor=0;
  const isEdit=screen==='editor';
- const title=isEdit?'编辑题库':'音频转写';
  $('head').classList.toggle('editor-head',isEdit);
- const backLabel={manager:'返回音频列表',part:'返回题目管理',recording:'返回修改录题',editor:'返回编辑题库'}[returnScreen];
- const bread=isEdit?act('catalog-back','返回题库列表','link-button','left'):act('back-editor',backLabel,'link-button','left');
- const tag=screen==='result'?resultTag():'';
- const sub=isEdit?esc(catalogEntry().name):`${esc(catalogEntry().name)} <span aria-hidden="true">／</span> ${activeAsset.path}`;
- $('head').innerHTML=`<div class="${audioPage?'audio-page-header':'editor-heading'}"><div class="bread">${bread}</div><div class="title-line ${isEdit?'editor-title':''}"><h1 id="audio-screen-title" tabindex="-1">${title}</h1><div id="title-tag">${tag}</div></div><p class="title-sub">${sub}</p></div>`;
- if(audioPage)renderAudioWorkspace();else renderEditor();
+ if(audioPage){renderAudioWorkspaceHead();renderAudioWorkspace()}
+ else{
+  $('head').innerHTML=`<div class="editor-heading"><div class="bread">${act('catalog-back','返回题库列表','link-button','left')}</div><div class="title-line editor-title"><h1 id="audio-screen-title" tabindex="-1">编辑题库</h1><div id="title-tag"></div></div><p class="title-sub">${esc(catalogEntry().name)}</p></div>`;
+  renderEditor();
+ }
  if(scroll)$('body').scrollTop=0;
  if(audioPage)$('audio-screen-title').focus({preventScroll:true});
 }
@@ -958,8 +961,21 @@ function renderEditor(){
  </div>`;
  $('footer').innerHTML=`<div class="footer-actions">${act('save-editor','确定','btn primary','check')}</div>`;
 }
+function renderAudioWorkspaceHead({generating=false}={}){
+ const record=recordFor(activeAsset);
+ const backLabel={manager:'返回音频列表',part:'返回题目管理',recording:'返回修改录题',editor:'返回编辑题库'}[returnScreen];
+ const action=bank!=='toefl'?'':generating?(record.uploaded?act('tts-cancel','取消替换','btn small'):''):
+  act('open-tts','生成替换','btn small soft','spark',`data-asset="${activeAsset.key}" ${record.original.trim()?'':'disabled title="请先保存音频原文"'}`);
+ const tag=screen==='result'?resultTag():generating&&record.uploaded?'<span class="pill blue">生成替换</span>':'';
+ $('head').innerHTML=`<div class="audio-page-header"><div class="bread audio-workbench-bread">${act(generating?'tts-back':'back-editor',backLabel,'link-button','left')}${action}</div>
+ <div class="title-line"><h1 id="audio-screen-title" tabindex="-1">${bank==='toefl'?'音频处理':'音频转写'}</h1><div id="title-tag">${tag}</div></div>
+ <p class="title-sub">${esc(catalogEntry().name)} <span aria-hidden="true">／</span> ${activeAsset.path}</p></div>`;
+}
+function waveWorkspace(){
+ return `<section class="card audio-card audio-workspace-wave" aria-label="原音频播放器">${audioHeader()}<div class="player">${player()}</div></section>`;
+}
 function renderAudioWorkspace(){
- $('content').innerHTML=`<section class="card audio-card audio-workspace-wave" aria-label="原音频播放器">${audioHeader()}<div class="player">${player()}</div></section>
+ $('content').innerHTML=`${waveWorkspace()}
  <div class="audio-columns" id="audio-columns"></div>`;
  renderAudioPanels();
  updateWave(true);
@@ -996,6 +1012,8 @@ function renderAudioPanels(){
 function updateSetupActions(){
  const original=transcriptDraft.trim();
  const saved=recordFor(activeAsset).original.trim();
+ const replace=$('head').querySelector('[data-act=open-tts]');
+ if(replace){replace.disabled=!saved;replace.title=saved?'':'请先保存音频原文'}
  const edited=original!==saved;
  const transcription=transcriptionJobs.get(activeAsset.key);
  const transcribing=transcription==='running'||transcription==='renewing';
@@ -1398,6 +1416,7 @@ function tick(){
 }
 function stopPlayback(){if(!media.paused){previewAt=media.currentTime;media.pause()}cancelAnimationFrame(raf);playingId=null;clipEnd=null;previewAt=0}
 async function playAt(at,end=null,id=null){
+ $('tts-preview')?.querySelector('audio')?.pause();
  media.pause();cancelAnimationFrame(raf);
  if(media.readyState===0){try{await new Promise((resolve,reject)=>{media.addEventListener('loadedmetadata',resolve,{once:true});media.addEventListener('error',reject,{once:true})})}catch{toast('音频加载失败。');return}}
  clipEnd=end;playingId=id;previewAt=at;media.currentTime=at;
@@ -1647,13 +1666,11 @@ document.addEventListener('click',e=>{
   case 'manage-audio':openAudioManager();break;
   case 'close-manager':closeAudioManager();break;
   case 'manager-restore':setScreen('manager');break;
-  case 'tts-tab':changeManagerTab('tts');break;
-  case 'transcription-tab':changeManagerTab('transcription');break;
-  case 'tts-filter-missing':ttsMissingOnly=!ttsMissingOnly;renderTtsList();$('content').querySelector('[data-act=tts-filter-missing]').focus();break;
+  case 'filter-missing':setManagerFilter(managerFilter==='missing'?'all':'missing');$('content').querySelector('[data-act=filter-missing]').focus();break;
   case 'open-tts':openTts(assetByKey.get(trigger.dataset.asset));break;
-  case 'tts-get-original':managerTab='transcription';openSplit(assetByKey.get(trigger.dataset.asset),'manager');break;
   case 'tts-parse':parseDialogue();break;
   case 'tts-back':leaveTts();break;
+  case 'tts-cancel':leaveTts({keepWorking:true});break;
   case 'tts-add-cue':ttsDraft.cues.push({speaker:'first',text:''});ttsDraft.reviewed=false;ttsDraft.candidate=null;renderTtsConfig();$('content').querySelector('[data-tts-line="'+(ttsDraft.cues.length-1)+'"]').focus();break;
   case 'tts-remove-cue':ttsDraft.cues.splice(Number(trigger.dataset.cue),1);ttsDraft.reviewed=false;ttsDraft.candidate=null;renderTtsConfig();break;
   case 'tts-generate':generateTts();break;
@@ -1742,9 +1759,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  if(handleTtsChange(e))return;
  if(e.target.id==='asset-filter'){
-  managerFilter=e.target.value;
-  $('content').querySelectorAll('audio').forEach(player=>player.pause());
-  renderAudioManager();$('asset-filter').focus();return;
+  setManagerFilter(e.target.value);$('asset-filter').focus();return;
  }
  const f=e.target.dataset.field;
  if(f==='start'||f==='end'){
@@ -1775,7 +1790,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Escape'&&!$('dialog').open){
   if(screen==='manager'){e.preventDefault();closeAudioManager();return}
-  if(screen==='tts'){e.preventDefault();leaveTts();return}
+  if(screen==='tts'){e.preventDefault();leaveTts({keepWorking:recordFor(ttsDraft.asset).uploaded});return}
   if(returnScreen==='manager'&&['setup','result'].includes(screen)){e.preventDefault();backFromSplit();return}
  }
  if(e.target.closest('#menu')&&['ArrowDown','ArrowUp'].includes(e.key)){
@@ -1830,42 +1845,9 @@ const demoVoices=[
  {label:'中年教师男声',name:'Jamie'},
  {label:'中年教师女声',name:'Mel'}
 ];
-let managerTab='transcription',ttsMissingOnly=false,ttsDraft=null,ttsScroll=0,locatedFromManager=false;
+let ttsDraft=null,locatedFromManager=false;
 const audioKind=asset=>groups.find(group=>group.id===asset.group).type;
-const ttsAssets=audioAssets.filter(asset=>asset.bank==='toefl').sort((a,b)=>a.group-b.group||(a.question||0)-(b.question||0));
-function renderManagerTabs(){
- return bank==='toefl'?`<div class="manager-tabs" role="group" aria-label="音频管理功能">
- ${act('tts-tab','文转音频','','',`aria-pressed="${managerTab==='tts'}"`)}
- ${act('transcription-tab','音频转写','','',`aria-pressed="${managerTab==='transcription'}"`)}</div>`:'';
-}
-function changeManagerTab(tab){
- if(managerTab===tab)return;
- managerTab=tab;
- $('content').querySelectorAll('audio').forEach(player=>player.pause());
- renderAudioManager();
- $('body').scrollTop=0;
- $('content').querySelector(`[data-act="${tab==='tts'?'tts-tab':'transcription-tab'}"]`).focus();
-}
-function renderTtsList(){
- const missing=ttsAssets.filter(asset=>!recordFor(asset).uploaded).length;
- const visible=ttsMissingOnly?ttsAssets.filter(asset=>!recordFor(asset).uploaded):ttsAssets;
- $('content').innerHTML=`${renderManagerTabs()}<section class="manager-panel" aria-label="待配音的题组和小题">
-  <div class="manager-bar"><div class="tts-summary"><p><b>${ttsAssets.length} 条配音条目</b></p>
-  ${act('tts-filter-missing',`缺音频 ${missing} 条`,'btn small','','aria-pressed="'+ttsMissingOnly+'"')}</div></div>
-  <div class="tts-assets">
-  <div class="tts-grid tts-list-head" aria-hidden="true"><span>题目</span><span>原文</span><span>音频</span><span style="text-align:right">操作</span></div>
-  ${visible.map(asset=>{
-   const record=recordFor(asset),hasOriginal=!!record.original.trim();
-   const attr=`data-asset="${asset.key}"`;
-   const action=hasOriginal?act('open-tts',record.uploaded?'生成替换':'生成音频','btn small soft','',attr):act('tts-get-original','转写原文','btn small','',attr);
-   return `<div class="tts-grid" data-tts-row="${asset.key}">
-    <div class="tts-row-title"><strong class="asset-path">${asset.path}</strong><span class="asset-file">${audioKind(asset)}</span></div>
-    <span class="pill ${hasOriginal?'green':'neutral'}">${hasOriginal?'有原文':'无原文'}</span>
-    <span class="pill ${record.uploaded?'neutral':'amber'}">${record.uploaded?'有音频':'缺音频'}</span>
-    <div class="asset-actions">${action}${act('locate-asset','查看题目','link-button','',attr)}</div></div>`;
-  }).join('')||'<p class="empty-assets">当前题库的音频已齐备</p>'}
-  </div></section>`;
-}
+const toeflAudioAssets=audioAssets.filter(asset=>asset.bank==='toefl').sort((a,b)=>a.group-b.group||(a.question||0)-(b.question||0));
 function openTts(asset){
  const record=recordFor(asset);
  if(!record.original.trim())return;
@@ -1874,31 +1856,39 @@ function openTts(asset){
  const savedRoles=[...new Set((savedDialogue||[]).map(cue=>cue.speaker).filter(Boolean))];
  const roles=[savedRoles[0]||'角色 A',savedRoles[1]||'角色 B'];
  const cues=(savedDialogue||[]).map(cue=>({speaker:!cue.speaker?'narrator':cue.speaker===roles[0]?'first':'second',text:cue.text}));
- ttsScroll=$('body').scrollTop;
+ if(screen==='setup'||screen==='result')saveDraft();
+ else{
+  returnScreen=screen;
+  if(screen==='manager')managerScrollTop=$('body').scrollTop;
+ }
+ selectAsset(asset);
  ttsDraft={asset,original:record.original,form:prior?.form??(audioKind(asset)==='Short Conversation'?'dialogue':'single'),
   voices:{single:'0',first:'4',second:'3',narrator:'1',...prior?.voices},rate:prior?.rate??150,
   cues,roles,reviewed:!!savedDialogue,busy:false,candidate:null};
  setScreen('tts');
 }
-function leaveTts(){
+function leaveTts({keepWorking=false}={}){
  if(!ttsDraft)return;
- const key=ttsDraft.asset.key;
+ const asset=ttsDraft.asset;
  ttsDraft=null;
- setScreen('manager');
- $('body').scrollTop=ttsScroll;
- ($('content').querySelector(`[data-act="open-tts"][data-asset="${key}"]`)||$('content').querySelector('[data-act=tts-filter-missing]')||$('manager-close')).focus({preventScroll:true});
+ if(keepWorking)openSplit(asset,returnScreen,{rememberScroll:false});
+ else returnToAudioOwner();
+}
+function renderTtsWorkspace(){
+ renderAudioWorkspaceHead({generating:true});
+ const hasAudio=recordFor(ttsDraft.asset).uploaded;
+ $('content').innerHTML=`${hasAudio?waveWorkspace():`<section class="card audio-card audio-workspace-wave"><div class="audio-head"><span class="file-mark">${icon('wave')}</span><strong>缺音频</strong></div></section>`}
+  <div class="audio-columns tts-workbench" id="audio-columns"></div>`;
+ renderTtsConfig();
+ if(hasAudio)updateWave(true);
 }
 function ttsVoiceField(label,key){
  return `<label data-speaker="${key}">${esc(label)}<select data-tts-voice="${key}">${demoVoices.map((voice,i)=>`<option value="${i}" ${ttsDraft.voices[key]===String(i)?'selected':''}>${voice.label}</option>`).join('')}</select></label>`;
 }
 function renderTtsConfig(){
  const d=ttsDraft;
- const rec=recordFor(d.asset);
- $('head').innerHTML=`<div class="audio-page-header"><div class="bread">${act('tts-back','返回音频列表','link-button','left')}</div>
-  <div class="title-line"><h1 id="tts-title" tabindex="-1">${rec.uploaded?'生成替换音频':'生成音频'}</h1></div>
-  <p class="title-sub">${esc(catalogEntry().name)} ／ ${d.asset.path} · ${audioKind(d.asset)}</p></div>`;
- $('content').innerHTML=`<div class="tts-workbench">
-  <section class="card tts-card"><div class="tts-script-header"><h2 id="tts-original-label">音频原文</h2>
+ $('tts-preview')?.querySelector('audio')?.pause();
+ $('audio-columns').innerHTML=`  <section class="card tts-card"><div class="tts-script-header"><h2 id="tts-original-label">音频原文</h2>
   ${d.form==='dialogue'?act('tts-parse',d.cues.length?'重新拆分':'自动拆分对话','btn small soft','scissors',d.busy?'disabled':''):''}</div>
   <textarea id="tts-original" aria-labelledby="tts-original-label" rows="7" ${d.busy?'readonly':''}>${esc(d.original)}</textarea>
   ${d.form==='dialogue'&&d.cues.length?`<div class="tts-cues"><div class="tts-script-header"><h2>核验角色和台词</h2>${act('tts-add-cue','添加台词','btn small','plus',d.busy?'disabled':'')}</div>
@@ -1914,8 +1904,7 @@ function renderTtsConfig(){
    <label>语速 <span class="tts-rate"><input id="tts-rate" type="number" min="100" max="200" step="1" value="${esc(d.rate)}" required> WPM · 100–200</span></label>
   </fieldset></section>
   <section class="card tts-card tts-audition" id="tts-preview"></section>
-  ${rec.uploaded?`<section class="card tts-card tts-audition"><h2>当前使用的音频</h2><audio controls preload="none" src="${sourceURL(d.asset)}" aria-label="当前使用的音频"></audio></section>`:''}
-  </div></div>`;
+  </div>`;
  updateTtsConfig();
 }
 function ttsInputProblem(d){
@@ -2003,7 +1992,7 @@ function applyTts(){
   transcriptionJobs.delete(d.asset.key);
   if(activeAsset===d.asset)data=null;
   persistAudioRecord(d.asset);
-  leaveTts();
+  leaveTts({keepWorking:true});
   toast('新音频已应用到题目。');
  };
  if(record.uploaded)openDialog('替换当前音频？',`<p>确认后，答题时将播放新音频。${record.result?'旧逐句稿和时间节点将清除，需要重新分句。':''}</p>`,{confirm:'确认替换',callback:use});
@@ -2045,7 +2034,7 @@ function handleTtsChange(event){
 }
 
 $('content').addEventListener('play',event=>{
- if(screen==='tts')$('content').querySelectorAll('audio').forEach(player=>{if(player!==event.target)player.pause()});
+ if(screen==='tts'&&event.target.closest('#tts-preview'))stopPlayback();
 },true);
 
 loadIelts();
