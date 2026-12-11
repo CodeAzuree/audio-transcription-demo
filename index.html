@@ -833,7 +833,7 @@ function audioStatus(text,complete=false){
 function assetButtons(asset,{locate=false}={}){
  const attr=`data-asset="${asset.key}"`;
  const record=recordFor(asset);
- const generation=asset.bank==='toefl'?act('open-tts','生成音频','btn small'+(record.uploaded?'':' soft'),'',`${attr} ${record.original.trim()?'':'disabled title="请先保存音频原文"'}`):'';
+ const generation=asset.bank==='toefl'?act('open-tts','生成音频','btn small soft','',`${attr} ${record.original.trim()?'':'disabled title="请先保存音频原文"'}`):'';
  const transcription=supportsTranscription(asset)?act('open-asset-split','音频转写','btn small soft','',`${attr} ${record.uploaded?'':'disabled title="请先生成音频"'}`):'';
  return `${generation}${transcription}
  ${locate?act('locate-asset','查看题目','link-button','',attr):''}`;
@@ -2038,7 +2038,7 @@ function leaveTts(){
 function renderTtsWorkspace(){
  const asset=ttsDraft.asset,hasAudio=recordFor(asset).uploaded;
  $('head').innerHTML=`<div class="tts-page-head"><div class="tts-page-heading">
-  <div class="title-line"><h1 id="audio-screen-title" tabindex="-1">${hasAudio?'生成替换音频':'生成音频'}</h1></div>
+  <div class="title-line"><h1 id="audio-screen-title" tabindex="-1">生成音频</h1></div>
   <p class="title-sub">${esc(catalogEntry().name)} <span aria-hidden="true">／</span> ${esc(asset.path)}</p>
  </div><div class="tts-head-actions">${audioWorkspaceBack('tts-back')}
  <div class="footer-actions" id="tts-actions"></div></div></div>`;
@@ -2153,7 +2153,7 @@ function updateTtsConfig(){
  const generateLabel=d.busy?'<span class="task-spinner" aria-hidden="true"></span>生成中…':d.candidate?'重新生成':'生成音频';
  const generateAttrs=d.busy?'disabled aria-busy="true"':note?'disabled':'';
  $('tts-actions').innerHTML=`${act('tts-generate',generateLabel,'btn'+(d.candidate?'':' primary'),d.busy?'':'spark',generateAttrs)}
- ${d.candidate?act('tts-apply','使用此音频','btn primary','check'):''}`;
+ ${d.candidate?act('tts-apply','应用音频','btn primary','check'):''}`;
 }
 function parseDialogue(){
  const d=ttsDraft;
