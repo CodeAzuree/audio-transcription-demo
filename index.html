@@ -314,46 +314,56 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
 }
 .tts-summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .tts-summary .btn[aria-pressed=true]{background:#fff4dd;border-color:#eed7ab;color:#875523}
-.tts-page .drawer-body{overflow:auto;display:block}
-.tts-workbench{display:grid;flex:none;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
-.tts-side{display:grid;gap:14px;min-width:0}
-.tts-card{min-width:0;padding:17px 18px}
-.tts-card h2{font-size:16px}
-.tts-card textarea,.tts-card select,.tts-card input[type=number]{width:100%;padding:8px 9px;border:1px solid #dbe3ef;border-radius:7px;background:#fff;color:var(--ink)}
-.tts-card textarea{display:block;min-height:108px;resize:vertical;line-height:1.6}
-.tts-script-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.tts-script-header h2{flex:1}
-.tts-form-fields{display:grid;gap:12px;margin-top:14px}
-.tts-form-fields label{display:grid;gap:6px;font-weight:600}
-.tts-form-fields select,.tts-form-fields input{font-weight:400}
-.tts-rate{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
-.tts-rate input[type=number]{width:82px}
-.tts-cues{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-.tts-cues .tts-script-header{margin-bottom:5px}
-.tts-cue{display:grid;grid-template-columns:minmax(83px,.45fr) minmax(0,1.8fr) auto;align-items:start;gap:7px;margin-top:7px}
-.tts-cue textarea{min-height:48px}
-.tts-cue .icon-btn{width:34px;height:36px}
-.tts-review{display:flex;align-items:center;gap:7px;margin-top:13px}
-.tts-audition{display:grid;gap:10px}
-.tts-audition audio{width:100%;height:42px}
-.tts-audition .tts-sample-note{margin:0;color:var(--muted);font-size:12px}
-.tts-preview-empty{padding:12px 0 3px;color:var(--muted);font-size:13px}
-.tts-voice-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.tts-voice-grid label[data-speaker='narrator']{grid-column:1/-1}
+.tts-page .drawer-head{padding-block:9px 12px}
+.tts-page .audio-page-header,.tts-page .content{max-width:960px}
+.tts-page .title-line{margin-top:3px}
+.tts-page .title-line h1{font-size:24px}
+.tts-page .drawer-body{display:block;overflow:auto;padding-block:18px 24px}
+.tts-page .content{display:block}
+.tts-card{min-width:0}
+.tts-section{padding:14px 20px;border-top:1px solid var(--line)}
+#tts-config .tts-section:first-child{border-top:0}
+.tts-card h2{font-size:15px}
+.tts-card textarea,.tts-card select,.tts-card input[type=number]{width:100%;padding:7px 10px;border:1px solid #dbe3ef;border-radius:7px;background:#fff;color:var(--ink)}
+.tts-card textarea{display:block;resize:vertical;line-height:1.6}
+#tts-original{min-height:62px;max-height:212px}
+.tts-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.tts-form-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);gap:10px 14px;align-items:start;margin:9px 0 0;padding:0;border:0}
+.tts-form-fields.dialogue{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tts-form-fields label{display:grid;gap:4px;min-width:0;color:var(--text);font-size:12px;font-weight:600}
+.tts-form-fields select,.tts-form-fields input{font-size:14px;font-weight:400;min-height:36px}
+.tts-rate{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap}
+.tts-rate input[type=number]{width:75px}
+.tts-voice-grid{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.tts-cues .tts-section-head{margin-bottom:6px}
+.tts-cue-list{display:grid;gap:7px;max-height:260px;overflow:auto;padding:4px 4px 4px 2px;scrollbar-width:thin}
+.tts-cue{display:grid;grid-template-columns:minmax(82px,.4fr) minmax(0,1.8fr) auto;align-items:start;gap:7px}
+.tts-cue textarea{min-height:42px}
+.tts-cue .icon-btn{width:32px;height:34px}
+.tts-review{display:flex;align-items:center;gap:7px;margin-top:8px}
+.tts-player-heading{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.tts-audition audio{display:block;width:100%;height:38px}
+.tts-current-audio h2{margin-bottom:7px}
+.tts-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 14px;padding-block:12px;background:#fbfcfe;border-radius:0 0 11px 11px}
+.tts-actions .footer-actions{margin-left:auto}
+.tts-validation{margin:0;color:var(--muted);font-size:12px}
+@media(max-width:580px){
+ .tts-page .drawer-body{padding-block:12px 18px}
+ .tts-section{padding-inline:13px}
+ .tts-form-fields,.tts-form-fields.dialogue,.tts-voice-grid{grid-template-columns:1fr 1fr;gap:8px 10px}
+ .tts-actions .footer-actions{justify-content:flex-end}
+}
+@media(max-width:380px){
+ .tts-form-fields,.tts-form-fields.dialogue,.tts-voice-grid{grid-template-columns:minmax(0,1fr)}
+ .tts-voice-grid{grid-row:auto}
+ .tts-form-fields.dialogue>label:last-of-type{grid-row:2}
+}
 .tts-recording-original{margin-top:12px}
 .tts-recording-original label{display:block;margin-bottom:6px;font-weight:600}
 .tts-recording-original textarea{margin-top:0;min-height:105px}
-.tts-page .drawer-footer{justify-content:space-between}
-.tts-footer-note{color:var(--muted);font-size:12px}
-@media(max-width:880px){.tts-workbench{grid-template-columns:1fr}}
-@media(max-width:690px){
- .tts-page .drawer-footer{flex-wrap:wrap;gap:7px}.tts-footer-note{flex:1 0 100%}.tts-page .footer-actions{margin-left:auto}.tts-card{padding:14px}
-}
 .asset-static{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:5px 3px}
 .asset-static .asset-disclosure .ico{width:15px;height:15px}
 .asset-static .asset-file{display:block;margin-top:3px;font-size:11.5px}
-.tts-current-audio h2{margin:0 0 9px;font-size:15px}
-@media(max-width:880px){.tts-current-audio{margin-bottom:12px}}
 @media(max-width:600px){.asset-static{width:100%}.asset-row-head .asset-actions{flex-wrap:wrap}}
 
 .demo-startup{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:var(--bg);text-align:center}
@@ -931,6 +941,7 @@ function setScreen(next,{scroll=true}={}){
   return;
  }
  if(generationPage){
+  $('footer').hidden=true;
   $('head').classList.remove('editor-head');
   renderTtsWorkspace();
   if(scroll)$('body').scrollTop=0;
@@ -1835,6 +1846,7 @@ document.addEventListener('scroll',e=>{
 },{capture:true,passive:true});
 addEventListener('resize',()=>{
  hideMenu();
+ if(screen==='tts')resizeTtsOriginal();
  if(!$('wave'))return;
  const {scroll,scale}=waveGeometry(),at=scroll.scrollLeft/scale;
  layoutWave();
@@ -1880,33 +1892,42 @@ function leaveTts(){
 function renderTtsWorkspace(){
  const asset=ttsDraft.asset,hasAudio=recordFor(asset).uploaded;
  renderAudioWorkspaceHead({title:hasAudio?'生成替换音频':'生成音频',back:'tts-back'});
- $('content').innerHTML=`${hasAudio?`<section class="card audio-card tts-current-audio" aria-labelledby="tts-current-title"><h2 id="tts-current-title">当前使用的音频</h2>${filePlayer(asset)}</section>`:''}
-  <div class="audio-columns tts-workbench" id="audio-columns"></div>`;
+ $('content').innerHTML=`<article class="card tts-card" aria-label="音频生成">
+  <div id="tts-config"></div>
+  ${hasAudio?`<section class="tts-section tts-current-audio" aria-labelledby="tts-current-title"><h2 id="tts-current-title">当前使用的音频</h2>${filePlayer(asset)}</section>`:''}
+  <section class="tts-section tts-audition" id="tts-preview" hidden></section>
+  <div class="tts-section tts-actions" id="tts-actions"></div></article>`;
  renderTtsConfig();
 }
 function ttsVoiceField(label,key){
  return `<label data-speaker="${key}">${esc(label)}<select data-tts-voice="${key}">${demoVoices.map((voice,i)=>`<option value="${i}" ${ttsDraft.voices[key]===String(i)?'selected':''}>${voice.label}</option>`).join('')}</select></label>`;
 }
+function resizeTtsOriginal(){
+ const field=$('tts-original');
+ if(!field)return;
+ field.style.height='auto';
+ field.style.height=(field.scrollHeight+2)+'px';
+}
 function renderTtsConfig(){
  const d=ttsDraft;
- $('tts-preview')?.querySelector('audio')?.pause();
- $('audio-columns').innerHTML=`  <section class="card tts-card"><div class="tts-script-header"><h2 id="tts-original-label">音频原文</h2>
+ $('tts-config').innerHTML=`<section class="tts-section"><div class="tts-section-head"><h2 id="tts-original-label">音频原文</h2>
   ${d.form==='dialogue'?act('tts-parse',d.cues.length?'重新拆分':'自动拆分对话','btn small soft','scissors',d.busy?'disabled':''):''}</div>
-  <textarea id="tts-original" aria-labelledby="tts-original-label" rows="7" ${d.busy?'readonly':''}>${esc(d.original)}</textarea>
-  ${d.form==='dialogue'&&d.cues.length?`<div class="tts-cues"><div class="tts-script-header"><h2>核验角色和台词</h2>${act('tts-add-cue','添加台词','btn small','plus',d.busy?'disabled':'')}</div>
+  <textarea id="tts-original" aria-labelledby="tts-original-label" rows="2" ${d.busy?'readonly':''}>${esc(d.original)}</textarea>
+  </section>
+  <section class="tts-section"><h2 id="tts-settings-title">朗读设置</h2><fieldset aria-labelledby="tts-settings-title" class="tts-form-fields ${d.form}" ${d.busy?'disabled':''}>
+   <label>音频形式<select id="tts-form"><option value="single" ${d.form==='single'?'selected':''}>单人朗读</option><option value="dialogue" ${d.form==='dialogue'?'selected':''}>双人对话</option></select></label>
+   ${d.form==='single'?ttsVoiceField('朗读音色','single'):''}
+   <label>语速 <span class="tts-rate"><input id="tts-rate" type="number" min="100" max="200" step="1" value="${esc(d.rate)}" required aria-describedby="tts-rate-unit"><span id="tts-rate-unit">WPM · 100–200</span></span></label>
+   ${d.form==='dialogue'?`<div class="tts-voice-grid">${ttsVoiceField(d.roles[0]+'音色','first')}${ttsVoiceField(d.roles[1]+'音色','second')}${d.cues.some(cue=>cue.speaker==='narrator')?ttsVoiceField('旁白音色','narrator'):''}</div>`:''}
+  </fieldset></section>
+  ${d.form==='dialogue'&&d.cues.length?`<section class="tts-section tts-cues"><div class="tts-section-head"><h2>核验角色和台词</h2>${act('tts-add-cue','添加台词','btn small','plus',d.busy?'disabled':'')}</div>
+  <div class="tts-cue-list">
   ${d.cues.map(({speaker,text},i)=>`<div class="tts-cue"><select aria-label="第 ${i+1} 行角色" data-tts-speaker="${i}" ${d.busy?'disabled':''}>
   ${[['narrator','旁白'],['first',d.roles[0]],['second',d.roles[1]]].map(([key,label])=>`<option value="${key}" ${key===speaker?'selected':''}>${esc(label)}</option>`).join('')}</select>
   <textarea aria-label="第 ${i+1} 行台词" data-tts-line="${i}" rows="2" ${d.busy?'readonly':''}>${esc(text)}</textarea>
   ${act('tts-remove-cue',icon('trash','small-ico'),'icon-btn','',`data-cue="${i}" aria-label="删除第 ${i+1} 行台词" ${d.busy?'disabled':''}`)}</div>`).join('')}
-  <label class="tts-review"><input type="checkbox" id="tts-reviewed" ${d.reviewed?'checked':''} ${d.busy?'disabled':''}> 已核验角色和台词</label></div>`:''}
-  </section>
-  <div class="tts-side"><section class="card tts-card"><h2>朗读设置</h2><fieldset class="tts-form-fields" ${d.busy?'disabled':''} style="border:0;padding:0">
-   <label>音频形式<select id="tts-form"><option value="single" ${d.form==='single'?'selected':''}>单人朗读</option><option value="dialogue" ${d.form==='dialogue'?'selected':''}>双人对话</option></select></label>
-   ${d.form==='single'?ttsVoiceField('朗读音色','single'):`<div class="tts-voice-grid">${ttsVoiceField(d.roles[0]+'音色','first')}${ttsVoiceField(d.roles[1]+'音色','second')}${d.cues.some(cue=>cue.speaker==='narrator')?ttsVoiceField('旁白音色','narrator'):''}</div>`}
-   <label>语速 <span class="tts-rate"><input id="tts-rate" type="number" min="100" max="200" step="1" value="${esc(d.rate)}" required> WPM · 100–200</span></label>
-  </fieldset></section>
-  <section class="card tts-card tts-audition" id="tts-preview"></section>
-  </div>`;
+  </div><label class="tts-review"><input type="checkbox" id="tts-reviewed" ${d.reviewed?'checked':''} ${d.busy?'disabled':''}> 已核验角色和台词</label></section>`:''}`;
+ resizeTtsOriginal();
  updateTtsConfig();
 }
 function ttsInputProblem(d){
@@ -1923,12 +1944,14 @@ function updateTtsConfig(){
  const preview=$('tts-preview');
  const status=d.busy?'busy':d.candidate?'ready':'empty';
  if(preview.dataset.status!==status){
+  preview.querySelector('audio')?.pause();
   preview.dataset.status=status;
-  preview.innerHTML=`<h2>生成音频试听</h2>${d.busy?'<div class="inline-task" role="status"><span class="task-spinner" aria-hidden="true"></span> 正在生成音频…</div>':d.candidate?`<audio controls preload="metadata" aria-label="试听新音频" src="${demoSampleURL(d.asset)}"></audio><p class="tts-sample-note">静态演示使用示例音频。</p>`:'<p class="tts-preview-empty">生成后可在这里试听。</p>'}`;
+  preview.hidden=status==='empty';
+  preview.innerHTML=d.busy?'<div class="inline-task" role="status"><span class="task-spinner" aria-hidden="true"></span> 正在生成音频…</div>':d.candidate?`<div class="tts-player-heading"><h2>试听新音频</h2><span class="pill neutral">示例音频</span></div><audio controls preload="metadata" aria-label="试听新音频" src="${demoSampleURL(d.asset)}"></audio>`:'';
   if(d.candidate)preview.querySelector('audio').playbackRate=d.candidate.rate/150;
  }
  const note=d.busy?'':ttsInputProblem(d);
- $('footer').innerHTML=`<span class="tts-footer-note" aria-live="polite">${note}</span><div class="footer-actions">
+ $('tts-actions').innerHTML=`<p class="tts-validation" role="status" ${note?'':'hidden'}>${note}</p><div class="footer-actions">
  ${act('tts-generate',d.busy?'生成中…':d.candidate?'重新生成':'生成音频','btn'+(d.candidate?'':' primary'),'spark',!d.busy&&!note?'':'disabled')}
  ${d.candidate?act('tts-apply','使用此音频','btn primary','check'):''}</div>`;
 }
@@ -1977,7 +2000,7 @@ function generateTts(){
    dialogue:d.form==='dialogue'?d.cues.map(cue=>({speaker:cue.speaker==='narrator'?'':d.roles[cue.speaker==='first'?0:1],text:cue.text.trim()})):null};
   d.busy=false;
   renderTtsConfig();
-  $('footer').querySelector('[data-act=tts-apply]').focus();
+  $('tts-actions').querySelector('[data-act=tts-apply]').focus();
  },850);
 }
 function applyTts(){
@@ -2005,6 +2028,7 @@ function handleTtsInput(event){
  const target=event.target,d=ttsDraft;
  if(target.id==='tts-original'){
   d.original=target.value;
+  resizeTtsOriginal();
   if(d.cues.length){d.cues=[];d.reviewed=false;}
  }else if(target.id==='tts-rate')d.rate=target.valueAsNumber;
  else if(target.id==='tts-reviewed')d.reviewed=target.checked;
