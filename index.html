@@ -1971,6 +1971,7 @@ $('dialog').addEventListener('close',()=>{$('dialog').querySelectorAll('audio').
 $('dialog').addEventListener('play',event=>{
  $('dialog').querySelectorAll('audio').forEach(player=>{if(player!==event.target)player.pause()});
 },true);
+const defaultTtsRate=140;
 const demoVoices=[
  {label:'普通成人男声',name:'Tobias'},
  {label:'普通成人女声',name:'Scarlet'},
@@ -2015,10 +2016,10 @@ function createTtsDraft(asset,record){
  const restored=roles.length===2?{
   roles:[...roles],cues:saved.map(cue=>({speaker:!cue.speaker?'narrator':cue.speaker===roles[0]?'first':'second',text:cue.text}))
  }:null;
- const dialogue=restored??(form==='dialogue'?splitTtsDialogue(record.original):{roles:['A','B'],cues:[]});
+ const dialogue=restored??{roles:form==='dialogue'?splitTtsDialogue(record.original).roles:['A','B'],cues:[]};
  return {asset,original:record.original,form,
   voices:{single:voiceChoice(prior?.voices?.single,1,0),first:voiceChoice(prior?.voices?.first,5,4),second:voiceChoice(prior?.voices?.second,5,3)},
-  rate:prior?.rate??150, ...dialogue,splitSource:form==='dialogue'?record.original.trim():null,busy:false,candidate:null};
+  rate:prior?.rate??defaultTtsRate, ...dialogue,splitSource:restored?record.original.trim():null,busy:false,candidate:null};
 }
 function openTts(asset){
  const record=recordFor(asset);
@@ -2086,10 +2087,10 @@ function renderTtsConfig(){
  $('content').querySelector('.tts-layout').dataset.form=d.form;
  const cueScroll=$('tts-cue-list')?.scrollTop??0;
  const original=`<section class="card tts-card tts-original-card"><header class="tts-card-head"><h2 id="tts-original-label">${icon('doc')}音频原文</h2>
-  ${d.form==='dialogue'?act('tts-parse',d.splitSource===null?'拆分原文':'重新拆分','btn small soft','scissors',canSplitTtsSource(d)?'':'disabled'):''}</header>
+  ${d.form==='dialogue'?act('tts-parse',d.cues.length?'重新拆分':'拆分原文','btn small soft','scissors',canSplitTtsSource(d)?'':'disabled'):''}</header>
   <div class="tts-section"><textarea id="tts-original" aria-labelledby="tts-original-label" rows="3" ${d.busy?'readonly':''}>${esc(d.original)}</textarea></div></section>`;
  const split=d.form==='dialogue'?`<section class="card tts-card tts-dialogue-card"><header class="tts-card-head"><h2>${icon('wave')}拆分结果 <span class="pill neutral">${d.cues.length} 句</span></h2><div class="tts-card-actions">
- ${act('tts-add-cue','新增一句','btn small soft','plus',d.busy||d.splitSource===null?'disabled':'')}</div></header>
+ ${act('tts-add-cue','新增一句','btn small soft','plus',d.busy?'disabled':'')}</div></header>
  <div class="tts-section"><div class="tts-cue-head" aria-hidden="true"><span>#</span><span>发音人</span><span>台词</span><span></span></div>
  <div class="tts-cue-list" id="tts-cue-list">${d.cues.map((cue,i)=>renderTtsCue(cue,i,d)).join('')}</div></div></section>`:'';
  $('tts-script').innerHTML=original+split;
@@ -2101,7 +2102,7 @@ function renderTtsConfig(){
  <div class="tts-section tts-voice-list">${d.form==='single'?ttsVoiceField('朗读音色','single'):
   `${ttsVoiceField('角色 A 音色','first')}${ttsVoiceField('角色 B 音色','second')}${d.cues.some(cue=>cue.speaker==='narrator')?'<span class="tts-narrator-setting">旁白音色由服务分配</span>':''}`}</div>
  <div class="tts-section"><label class="tts-setting-label" for="tts-rate-slider">语速</label><div class="tts-speed">
- <div><input id="tts-rate-slider" type="range" min="100" max="200" step="1" value="${Number.isInteger(d.rate)&&d.rate>=100&&d.rate<=200?d.rate:150}"><div class="tts-speed-limits" aria-hidden="true"><span>100</span><span>150</span><span>200</span></div></div>
+ <div><input id="tts-rate-slider" type="range" min="100" max="200" step="1" value="${Number.isInteger(d.rate)&&d.rate>=100&&d.rate<=200?d.rate:defaultTtsRate}"><div class="tts-speed-limits" aria-hidden="true"><span>100</span><span>150</span><span>200</span></div></div>
  <label class="tts-rate-number"><input id="tts-rate" type="number" aria-label="语速 WPM" min="100" max="200" step="1" value="${esc(d.rate)}" required>WPM</label></div></div></fieldset><p id="tts-validation" class="tts-section tts-validation" role="status" hidden></p>`;
  if($('tts-cue-list'))$('tts-cue-list').scrollTop=cueScroll;
  renderTtsVoicePlayback();
@@ -2112,8 +2113,8 @@ function ttsInputProblem(d){
  const original=d.original.trim();
  if(!original)return '请填写音频原文。';
  if(d.form==='single')return '';
- if(d.splitSource===null)return '请先拆分原文。';
- if(original!==d.splitSource)return '原文已修改，请重新拆分。';
+ if(!d.cues.length)return '请新增一句或拆分原文。';
+ if(d.splitSource!==null&&original!==d.splitSource)return '原文已修改，请重新拆分。';
  if(d.roles.some(name=>!name||name.trim()!==name))return '请填写角色名称，首尾不要留空格。';
  if(d.roles[0]===d.roles[1])return '角色 A 与 B 的名称应不同。';
  const blank=d.cues.findIndex(cue=>!cue.text.trim());
@@ -2176,6 +2177,7 @@ function editTtsCues(index){
  if(index===undefined){
   d.cues.push({speaker:'unassigned',text:''});
  }else d.cues.splice(index,1);
+ if(!d.cues.length)d.splitSource=null;
  d.candidate=null;
  renderTtsConfig();
  const focusIndex=index===undefined?d.cues.length-1:Math.min(index,d.cues.length-1);
