@@ -1984,25 +1984,23 @@ const ttsVoiceSamples=["./audio/voice-preview-0.wav","./audio/voice-preview-1.wa
 let ttsDraft=null,locatedFromManager=false;
 const audioKind=asset=>groups.find(group=>group.id===asset.group).type;
 const toeflAudioAssets=audioAssets.filter(asset=>asset.bank==='toefl').sort((a,b)=>a.group-b.group||(a.question||0)-(b.question||0));
-function splitTtsDialogue(original){
- const cues=original.trim().replace(/([.!?])\s+(?=[A-Za-z][A-Za-z .'-]{0,28}:\s*)/g,'$1\n')
+function ttsDialogueLines(original){
+ return original.trim().replace(/([.!?。！？])\s+(?=\p{L}[\p{L}\p{M}\p{N} .’'-]{0,28}[:：]\s*)/gu,'$1\n')
   .split(/\n+/).map(line=>line.trim()).filter(Boolean).map(line=>{
-   const match=line.match(/^([A-Za-z][A-Za-z .'-]{0,28}):\s*(.*)$/);
+   const match=line.match(/^(\p{L}[\p{L}\p{M}\p{N} .’'-]{0,28})[:：]\s*(.*)$/u);
    return {name:match?.[1].trim()??'',text:match?.[2]??line};
   });
- const names=[...new Set(cues.map(cue=>cue.name).filter(Boolean))];
- const roles=[names[0]||'A',names[1]||(names[0]==='B'?'A':'B')];
- const narration=/^(?:listen to|now (?:listen|answer)|you will hear)/i;
- let nextRole=0;
- const lines=cues.flatMap(({name,text})=>{
+}
+function ttsRolesFromOriginal(original){
+ const names=[...new Set(ttsDialogueLines(original).map(line=>line.name).filter(Boolean))];
+ return names.length>2?['','']:[names[0]??'',names[1]??''];
+}
+function splitTtsDialogue(original,[first,second]){
+ return ttsDialogueLines(original).flatMap(({name,text})=>{
+  const speaker=!name?'narrator':name===first?'first':name===second?'second':'unassigned';
   const sentences=splitOriginalText(text);
-  if(name){
-   const speaker=name===roles[0]?'first':name===roles[1]?'second':'unassigned';
-   return (sentences.length?sentences:[{text:''}]).map(({text})=>({speaker,text,hint:speaker==='unassigned'?name:''}));
-  }
-  return sentences.map(({text})=>({speaker:narration.test(text)?'narrator':(nextRole++%2===0?'first':'second'),text}));
+  return (sentences.length?sentences:[{text:''}]).map(({text})=>({speaker,text,hint:speaker==='unassigned'?name:''}));
  });
- return {roles,cues:lines};
 }
 function voiceChoice(value,max,fallback){
  return /^[0-5]$/.test(String(value))&&Number(value)<=max?String(value):String(fallback);
@@ -2016,7 +2014,7 @@ function createTtsDraft(asset,record){
  const restored=roles.length===2?{
   roles:[...roles],cues:saved.map(cue=>({speaker:!cue.speaker?'narrator':cue.speaker===roles[0]?'first':'second',text:cue.text}))
  }:null;
- const dialogue=restored??{roles:form==='dialogue'?splitTtsDialogue(record.original).roles:['A','B'],cues:[]};
+ const dialogue=restored??{roles:ttsRolesFromOriginal(record.original),cues:[]};
  return {asset,original:record.original,form,
   voices:{single:voiceChoice(prior?.voices?.single,1,0),first:voiceChoice(prior?.voices?.first,5,4),second:voiceChoice(prior?.voices?.second,5,3)},
   rate:prior?.rate??defaultTtsRate, ...dialogue,splitSource:restored?record.original.trim():null,busy:false,candidate:null};
@@ -2078,9 +2076,15 @@ function ttsVoiceField(label,key){
  <div class="tts-voice-controls"><select id="tts-voice-${key}" data-tts-voice="${key}" aria-label="${esc(label)}">${voices.map((voice,i)=>`<option value="${i}" ${ttsDraft.voices[key]===String(i)?'selected':''}>${esc(`${voice.name}（${voice.label}）`)}</option>`).join('')}</select>
  ${act('tts-voice-preview','试听','btn small soft','play',`data-voice-slot="${key}" data-voice-label="${esc(label)}" aria-label="试听${esc(label)}样例" aria-pressed="false" title="试听音色样例"`)}</div></div>`;
 }
+function ttsRoleProblem(roles){
+ if(roles.some(name=>!name.trim()))return '请在朗读设置中填写两位发言人的名称。';
+ if(roles.some(name=>name.trim()!==name))return '发言人名称首尾不要留空格。';
+ if(roles[0]===roles[1])return '两位发言人的名称应不同。';
+ return '';
+}
 function canSplitTtsSource(d){
  const original=d.original.trim();
- return d.form==='dialogue'&&!d.busy&&!!original&&original!==d.splitSource;
+ return d.form==='dialogue'&&!d.busy&&!!original&&original!==d.splitSource&&!ttsRoleProblem(d.roles);
 }
 function renderTtsConfig(){
  const d=ttsDraft;
@@ -2113,10 +2117,10 @@ function ttsInputProblem(d){
  const original=d.original.trim();
  if(!original)return '请填写音频原文。';
  if(d.form==='single')return '';
+ const roleProblem=ttsRoleProblem(d.roles);
+ if(roleProblem)return roleProblem;
  if(!d.cues.length)return '请新增一句或拆分原文。';
  if(d.splitSource!==null&&original!==d.splitSource)return '原文已修改，请重新拆分。';
- if(d.roles.some(name=>!name||name.trim()!==name))return '请填写角色名称，首尾不要留空格。';
- if(d.roles[0]===d.roles[1])return '角色 A 与 B 的名称应不同。';
  const blank=d.cues.findIndex(cue=>!cue.text.trim());
  if(blank>=0)return `请填写第 ${blank+1} 句台词。`;
  const unassigned=d.cues.findIndex(cue=>!['first','second','narrator'].includes(cue.speaker));
@@ -2160,10 +2164,7 @@ function parseDialogue(){
  const d=ttsDraft;
  if(!canSplitTtsSource(d))return;
  const parse=()=>{
-  const voicesByName=new Map(d.roles.map((name,index)=>[name,index===0?d.voices.first:d.voices.second]));
-  Object.assign(d,splitTtsDialogue(d.original));
-  d.voices.first=voicesByName.get(d.roles[0])??d.voices.first;
-  d.voices.second=voicesByName.get(d.roles[1])??d.voices.second;
+  d.cues=splitTtsDialogue(d.original,d.roles);
   d.splitSource=d.original.trim();
   d.candidate=null;
   renderTtsConfig();
