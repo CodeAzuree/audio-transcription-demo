@@ -261,6 +261,8 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
 .drawer.audio-page{inset:0;width:auto;box-shadow:none}
 .audio-page .drawer-head{padding-block:12px 15px}
 .audio-page-header{max-width:1440px;margin:auto}
+.btn.audio-back-btn{color:#425575;background:#fff;border-color:#ccd9ea;box-shadow:none}
+.btn.audio-back-btn:hover{color:var(--blue-dark);background:#f4f8ff;border-color:#afc7ef}
 .audio-page .title-line{margin-top:5px}
 .audio-page .title-line h1{font-size:26px}
 .audio-page .title-sub{margin-top:3px}
@@ -364,7 +366,6 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
  .tts-page .drawer-head{padding-block:10px}
  .tts-head-actions{justify-content:space-between;width:100%;margin-left:0}
  .tts-head-actions .btn{min-height:32px;padding-inline:8px}
- .tts-head-actions .link-button{font-size:12px}
  .tts-playback-card .tts-audio-row{grid-template-columns:minmax(0,1fr);min-height:78px;gap:4px}
  .tts-original-card{min-height:134px}
  .tts-layout[data-form=single] .tts-original-card{height:245px}
@@ -552,12 +553,16 @@ function persistAudioRecord(asset){
 function toast(msg){$('toast').innerHTML=icon('info','small-ico')+esc(msg);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
 const act=(a,label,cls='btn',ic='',extra='')=>`<button type="button" class="${cls}" data-act="${a}" ${extra}>${ic?icon(ic,'small-ico'):''}${label}</button>`;
 const toeflPart='2026年9月第2套 Listening';
+const speakingPart='2026年9月第2套 Speaking';
+const speakingSamples={"spg27301":{"sentences":["You will hear three sentences. Listen to each one and repeat it as accurately as you can."],"duration":5.2499},"spq27301-1":{"sentences":["The campus library closes at nine."],"duration":2.4468},"spq27301-2":{"sentences":["Please return your visitor badge at the front desk."],"duration":2.7468},"spq27301-3":{"sentences":["The computer lab is across from the student center."],"duration":2.8879},"spg27302":{"sentences":["You have agreed to take part in an interview about studying with other people. Answer each question in your own words."],"duration":6.6198},"spq27302-1":{"sentences":["Do you usually study alone or with others?"],"duration":2.4303},"spq27302-2":{"sentences":["Describe a time when studying with a partner helped you."],"duration":3.2196},"spq27302-3":{"sentences":["What makes a study group effective?"],"duration":2.0786},"spq27302-4":{"sentences":["How would you improve group study at your school?"],"duration":2.4203}};
 const groups=[
  {id:26933,type:'Short Conversation',stems:['What can be concluded about the man?','What does the woman suggest about her search for a roommate?']},
  {id:26934,type:'Short Conversation',stems:['What does the woman say about the library?','When will the man return his books?']},
  {id:26935,type:'Short Conversation',stems:['What did the student bring?']},
  {id:26939,type:'Academic Talk',stems:['What does the speaker say about urban trees?']},
- {id:26932,type:'Listen and Repeat',stems:['Which dining hall do you prefer?','Please bring your notes to the meeting.','The study room is available after three.','You can leave your bag by the door.']}
+ {id:26932,type:'Listen and Repeat',stems:['Which dining hall do you prefer?','Please bring your notes to the meeting.','The study room is available after three.','You can leave your bag by the door.']},
+ {"id":27301,"type":"Listen and Repeat","section":"speaking","stems":["The campus library closes at nine.","Please return your visitor badge at the front desk.","The computer lab is across from the student center."]},
+ {"id":27302,"type":"Take an Interview","section":"speaking","stems":["Do you usually study alone or with others?","Describe a time when studying with a partner helped you.","What makes a study group effective?","How would you improve group study at your school?"]}
 ];
 const audioAssets=[
  {key:'ielts',bank:'ielts',kind:'part',path:'Part 2 · 共用音频',file:'Riverside Walking Tour.wav',sample:ieltsSample,hasOriginal:true},
@@ -568,11 +573,20 @@ const audioAssets=[
  {key:'q26932-1',bank:'toefl',kind:'question',group:26932,question:1,path:'题组 #26932 / 第 1 题',file:'repeat_01.wav',sample:toeflSamples['q26932-1'],hasOriginal:true},
  {key:'q26932-2',bank:'toefl',kind:'question',group:26932,question:2,path:'题组 #26932 / 第 2 题',file:'repeat_02.wav',sample:toeflSamples['q26932-2'],hasOriginal:true,hasSplit:true},
  {key:'q26932-3',bank:'toefl',kind:'question',group:26932,question:3,path:'题组 #26932 / 第 3 题',file:'repeat_03.wav',sample:toeflSamples['q26932-3']},
- {key:'q26932-4',bank:'toefl',kind:'question',group:26932,question:4,path:'题组 #26932 / 第 4 题',file:'repeat_04.wav',sample:toeflSamples['q26932-4'],hasOriginal:true,missing:true}
+ {key:'q26932-4',bank:'toefl',kind:'question',group:26932,question:4,path:'题组 #26932 / 第 4 题',file:'repeat_04.wav',sample:toeflSamples['q26932-4'],hasOriginal:true,missing:true},
+ {"key":"spg27301","bank":"toefl","section":"speaking","kind":"group","group":27301,"path":"题组 #27301","file":"speaking_27301.wav","hasOriginal":true,sample:speakingSamples["spg27301"]},
+ {"key":"spq27301-1","bank":"toefl","section":"speaking","kind":"question","group":27301,"path":"题组 #27301 / 第 1 题","file":"speaking_27301_01.wav","hasOriginal":true,"question":1,"missing":true,sample:speakingSamples["spq27301-1"]},
+ {"key":"spq27301-2","bank":"toefl","section":"speaking","kind":"question","group":27301,"path":"题组 #27301 / 第 2 题","file":"speaking_27301_02.wav","hasOriginal":true,"question":2,sample:speakingSamples["spq27301-2"]},
+ {"key":"spq27301-3","bank":"toefl","section":"speaking","kind":"question","group":27301,"path":"题组 #27301 / 第 3 题","file":"speaking_27301_03.wav","hasOriginal":false,"question":3,sample:speakingSamples["spq27301-3"]},
+ {"key":"spg27302","bank":"toefl","section":"speaking","kind":"group","group":27302,"path":"题组 #27302","file":"speaking_27302.wav","hasOriginal":true,"missing":true,sample:speakingSamples["spg27302"]},
+ {"key":"spq27302-1","bank":"toefl","section":"speaking","kind":"question","group":27302,"path":"题组 #27302 / 第 1 题","file":"speaking_27302_01.wav","hasOriginal":true,"question":1,sample:speakingSamples["spq27302-1"]},
+ {"key":"spq27302-2","bank":"toefl","section":"speaking","kind":"question","group":27302,"path":"题组 #27302 / 第 2 题","file":"speaking_27302_02.wav","hasOriginal":true,"question":2,sample:speakingSamples["spq27302-2"]},
+ {"key":"spq27302-3","bank":"toefl","section":"speaking","kind":"question","group":27302,"path":"题组 #27302 / 第 3 题","file":"speaking_27302_03.wav","hasOriginal":true,"question":3,"missing":true,sample:speakingSamples["spq27302-3"]},
+ {"key":"spq27302-4","bank":"toefl","section":"speaking","kind":"question","group":27302,"path":"题组 #27302 / 第 4 题","file":"speaking_27302_04.wav","hasOriginal":false,"question":4,sample:speakingSamples["spq27302-4"]}
 ];
 const assetByKey=new Map(audioAssets.map(asset=>[asset.key,asset]));
 const managerStorage='listening-audio-management-v1';
-let bank='ielts',groupId=26933,questionNo=1,managerFilter='all',returnScreen='manager';
+let bank='ielts',toeflSection='listening',groupId=26933,questionNo=1,managerFilter='all',returnScreen='manager';
 let managerScrollTop=0;
 let activeAsset=assetByKey.get('ielts');
 const drafts=new Map();
@@ -623,7 +637,7 @@ function saveDraft(){
  }else drafts.delete(activeAsset.key);
 }
 function openSplit(asset,origin){
- if(!recordFor(asset).uploaded)return;
+ if(!supportsTranscription(asset)||!recordFor(asset).uploaded)return;
  if(origin==='manager')managerScrollTop=$('body').scrollTop;
  if(screen==='editor')captureEditor();
  returnScreen=origin;
@@ -664,11 +678,12 @@ function bankButtons(){
 }
 const ieltsQuestions=['Where does the walking tour start?','What time does the city museum open?'];
 let catalogSearch='';
-let toeflName=toeflPart;
+let toeflName=toeflPart,toeflSpeakingName=speakingPart;
 const recordingStorage='listening-recording-demo-v1';
 try{
  const stored=JSON.parse(localStorage.getItem(recordingStorage)||'null');
  if(stored?.toeflName)toeflName=stored.toeflName;
+ if(stored?.toeflSpeakingName)toeflSpeakingName=stored.toeflSpeakingName;
  for(const group of groups){
   if(Array.isArray(stored?.stems?.[group.id]))group.stems=stored.stems[group.id];
  }
@@ -677,15 +692,35 @@ try{
 function saveRecordingState(){
  const stems=Object.fromEntries(groups.map(group=>[group.id,group.stems]));
  stems.ielts=ieltsQuestions;
- try{localStorage.setItem(recordingStorage,JSON.stringify({toeflName,stems}))}catch{}
+ try{localStorage.setItem(recordingStorage,JSON.stringify({toeflName,toeflSpeakingName,stems}))}catch{}
 }
 function bankName(){
  return bank==='ielts'?'雅思题库':'托福题库';
 }
-function catalogEntry(){
- return bank==='ielts'
-  ?{name:editorFields.name,code:'dxcs_L_P2',source:'雅思机考题库来源',type:'Part 2',scene:'旅游',difficulty:editorFields.difficulty,status:'私有'}
-  :{name:toeflName,code:'TOEFL_L_202609_02',source:'托福听力题库',type:'Listening',scene:'—',difficulty:'—',status:'私有'};
+function catalogEntry(section=toeflSection){
+ if(bank==='ielts')return {name:editorFields.name,code:'dxcs_L_P2',source:'雅思机考题库来源',subject:'听力',type:'Part 2',scene:'旅游',difficulty:editorFields.difficulty,status:'私有'};
+ const speaking=section==='speaking';
+ return {section,name:speaking?toeflSpeakingName:toeflName,code:speaking?'TOEFL_S_202609_02':'TOEFL_L_202609_02',
+  source:speaking?'托福口语题库':'托福听力题库',subject:speaking?'口语':'听力',type:speaking?'Speaking':'Listening',scene:'—',difficulty:'—',status:'私有'};
+}
+function currentToeflGroups(){
+ return groups.filter(group=>(group.section??'listening')===toeflSection);
+}
+function setToeflSection(next){
+ if(next===toeflSection)return;
+ toeflSection=next;
+ groupId=currentToeflGroups()[0].id;
+ questionNo=1;
+ $('catalog-underlay').replaceChildren();
+}
+function inCurrentCatalog(asset){
+ return asset.bank===bank&&(bank!=='toefl'||(asset.section??'listening')===toeflSection);
+}
+function isSpeakingCatalog(){
+ return bank==='toefl'&&toeflSection==='speaking';
+}
+function supportsTranscription(asset){
+ return asset.section!=='speaking';
 }
 function renderCatalog(){
  $('content').innerHTML=`<section class="card bank-catalog" aria-label="${bankName()}列表">
@@ -702,28 +737,28 @@ function renderCatalog(){
  renderCatalogRows();
 }
 function renderCatalogRows(){
- const entry=catalogEntry();
+ const entries=bank==='toefl'?['listening','speaking'].map(catalogEntry):[catalogEntry()];
  const needle=catalogSearch.trim().toLowerCase();
- const matched=[entry.name,entry.code].some(value=>value.toLowerCase().includes(needle));
- $('catalog-rows').innerHTML=matched?`<tr>
+ const matched=entries.filter(entry=>[entry.name,entry.code,entry.subject].some(value=>value.toLowerCase().includes(needle)));
+ $('catalog-rows').innerHTML=matched.length?matched.map(entry=>`<tr ${entry.section?`data-catalog-section="${entry.section}"`:''}>
   <td><strong>${esc(entry.name)}</strong><span class="asset-file">${entry.code}</span></td>
-  <td>${entry.source}</td><td>听力</td><td>${entry.type}</td><td>${entry.scene}</td><td>${esc(entry.difficulty)}</td><td>${audioStatus(entry.status)}</td>
+  <td>${entry.source}</td><td>${entry.subject}</td><td>${entry.type}</td><td>${entry.scene}</td><td>${esc(entry.difficulty)}</td><td>${audioStatus(entry.status)}</td>
   <td><div class="catalog-actions" role="group" aria-label="${esc(entry.name)}的操作">
    ${act('catalog-preview','预览','link-button')}
    ${act('catalog-questions','题目管理','link-button')}
    ${act('catalog-more','更多'+icon('chevron','more-chevron'),'link-button','','aria-expanded="false" aria-controls="menu"')}
-  </div></td></tr>`:'<tr><td class="empty-assets" colspan="8">没有匹配的题库</td></tr>';
- $('catalog-count').textContent=matched?'共 1 条':'共 0 条';
+  </div></td></tr>`).join(''):'<tr><td class="empty-assets" colspan="8">没有匹配的题库</td></tr>';
+ $('catalog-count').textContent=`共 ${matched.length} 条`;
 }
 function openCatalogMenu(trigger){
  const items=act('catalog-edit','编辑','')+act('catalog-recording','修改录题','')+act('manage-audio','音频管理','');
  presentMenu(trigger,items,{anchored:true});
 }
 function previewCatalog(){
- const assets=audioAssets.filter(asset=>asset.bank===bank&&recordFor(asset).uploaded);
+ const assets=audioAssets.filter(asset=>inCurrentCatalog(asset)&&recordFor(asset).uploaded);
  const audioPreview=asset=>`<label class="preview-audio-label">${asset.path}</label><audio class="transcript-player" controls preload="none" src="${sourceURL(asset)}" aria-label="${asset.path}"></audio>`;
  const previewQuestions=stems=>`<ol class="preview-stems">${stems.map(stem=>`<li>${esc(stem)}</li>`).join('')}</ol>`;
- const content=bank==='ielts'?audioPreview(assets[0])+previewQuestions(ieltsQuestions):groups.map(group=>`
+ const content=bank==='ielts'?audioPreview(assets[0])+previewQuestions(ieltsQuestions):currentToeflGroups().map(group=>`
   <section class="preview-group"><h3>题组 #${group.id} · ${group.type}</h3>
   ${previewQuestions(group.stems)}${assets.filter(asset=>asset.group===group.id).map(audioPreview).join('')}</section>`).join('');
  openDialog('预览题库',`<p class="asset-path">${esc(catalogEntry().name)}</p>${content}`);
@@ -734,10 +769,10 @@ function editCatalog(){
   setScreen('editor');
   return;
  }
- openDialog('编辑题库',`<label for="toefl-name">题库名称</label><input id="toefl-name" value="${esc(toeflName)}" maxlength="50" required>`,{confirm:'保存',callback:()=>{
+ openDialog('编辑题库',`<label for="toefl-name">题库名称</label><input id="toefl-name" value="${esc(catalogEntry().name)}" maxlength="50" required>`,{confirm:'保存',callback:()=>{
   const name=$('toefl-name').value.trim();
   if(!name){$('toefl-name').focus();return false}
-  toeflName=name;
+  if(isSpeakingCatalog())toeflSpeakingName=name;else toeflName=name;
   saveRecordingState();
   renderCatalog();
   toast('已保存题库。');
@@ -752,12 +787,18 @@ function saveQuestion(){
  const stem=$('question-stem').value.trim();
  if(!stem){$('question-stem').focus();toast('请输入题目内容。');return}
  const stems=bank==='ielts'?ieltsQuestions:groups.find(group=>group.id===groupId).stems;
- const originalField=$('recording-audio-original');
- if(originalField){
-  const asset=assetByKey.get(originalField.dataset.asset),record=recordFor(asset),original=originalField.value.trim();
-  if(!record.uploaded&&!original){originalField.focus();toast('音频和音频原文至少填写一项。');return}
-  if(record.original!==original){record.original=original;drafts.delete(asset.key);persistAudioRecord(asset)}
+ const audioEdits=[...$('content').querySelectorAll('[data-recording-original]')].map(field=>{
+  const asset=assetByKey.get(field.dataset.asset);
+  return {field,asset,record:recordFor(asset),original:field.value.trim()};
+ });
+ const incomplete=audioEdits.find(({record,original})=>!record.uploaded&&!original);
+ if(incomplete){incomplete.field.focus();toast('音频和音频原文至少填写一项。');return}
+ for(const {asset,record,original} of audioEdits){
+  if(record.original===original)continue;
+  record.original=original;
+  drafts.delete(asset.key);
  }
+ if(audioEdits.length)persistRecords();
  stems[questionNo-1]=stem;
  saveRecordingState();
  setScreen('recording',{scroll:false});
@@ -795,7 +836,7 @@ function assetButtons(asset,{locate=false}={}){
  const attr=`data-asset="${asset.key}"`;
  const record=recordFor(asset);
  const generation=asset.bank==='toefl'?act('open-tts','生成音频','btn small'+(record.uploaded?'':' soft'),'',`${attr} ${record.original.trim()?'':'disabled title="请先保存音频原文"'}`):'';
- const transcription=act('open-asset-split','音频转写','btn small soft','',`${attr} ${record.uploaded?'':'disabled title="请先生成音频"'}`);
+ const transcription=supportsTranscription(asset)?act('open-asset-split','音频转写','btn small soft','',`${attr} ${record.uploaded?'':'disabled title="请先生成音频"'}`):'';
  return `${generation}${transcription}
  ${locate?act('locate-asset','查看题目','link-button','',attr):''}`;
 }
@@ -806,12 +847,13 @@ function assetStatus(record){
 }
 const ieltsStatusLabels={none:'无原文',original:'有原文',split:'已分句'};
 const toeflStatusLabels={missing:'缺音频',none:'缺原文',original:'未分句',split:'已分句'};
+const speakingStatusLabels={missing:'缺音频',none:'缺原文',original:'有音频'};
 function managerStatusLabels(){
- return bank==='toefl'?toeflStatusLabels:ieltsStatusLabels;
+ return bank==='ielts'?ieltsStatusLabels:isSpeakingCatalog()?speakingStatusLabels:toeflStatusLabels;
 }
 function assetState(record){
  if(!record.uploaded)return 'missing';
- if(record.result)return 'split';
+ if(record.result&&!isSpeakingCatalog())return 'split';
  return record.original?.trim()?'original':'none';
 }
 function transcriptJobLabel(key){
@@ -822,7 +864,7 @@ function transcriptJobLabel(key){
 function updateManagerJob(key){
  if(screen!=='manager')return;
  const asset=assetByKey.get(key);
- if(asset.bank!==bank)return;
+ if(!inCurrentCatalog(asset)||!supportsTranscription(asset))return;
  const record=recordFor(asset);
  const assets=managerAssets();
  $('manager-split-count').textContent=assets.filter(item=>recordFor(item).result).length;
@@ -871,7 +913,8 @@ function openAudioManager(){
 }
 function closeAudioManager(){
  setScreen('catalog');
- $('catalog-rows').querySelector('[data-act=catalog-more]')?.focus({preventScroll:true});
+ const selector=bank==='toefl'?`[data-catalog-section="${toeflSection}"] [data-act=catalog-more]`:'[data-act=catalog-more]';
+ ($('catalog-rows').querySelector(selector)||$('catalog-search')).focus({preventScroll:true});
 }
 function focusManagerAsset(preferredAction){
  const row=$('content').querySelector(`[data-asset-row="${activeAsset.key}"]`);
@@ -879,7 +922,7 @@ function focusManagerAsset(preferredAction){
  (button||$('asset-filter')||$('manager-close')).focus({preventScroll:true});
 }
 function managerAssets(){
- return bank==='toefl'?toeflAudioAssets:audioAssets.filter(asset=>asset.bank===bank&&recordFor(asset).uploaded);
+ return bank==='toefl'?toeflAudioAssets.filter(inCurrentCatalog):audioAssets.filter(asset=>inCurrentCatalog(asset)&&recordFor(asset).uploaded);
 }
 function setManagerFilter(value){
  managerFilter=value;
@@ -895,13 +938,13 @@ function renderAudioManager(){
  $('head').innerHTML=`<div class="manager-heading"><div><h1 id="manager-title">音频管理</h1><p class="title-sub">${esc(catalogEntry().name)}</p></div>
  ${act('close-manager',icon('close'),'icon-btn close','','id="manager-close" aria-label="关闭音频管理"')}</div>`;
  $('content').innerHTML=`<section class="card manager-panel" aria-label="当前题库的音频">
- <div class="manager-bar"><div class="tts-summary"><p><b>${assets.length} ${bank==='toefl'?'条音频条目':'段音频'}</b> · <span id="manager-split-count">${done}</span> 段已分句</p>
+ <div class="manager-bar"><div class="tts-summary"><p><b>${assets.length} ${bank==='toefl'?'条音频条目':'段音频'}</b>${isSpeakingCatalog()?'':` · <span id="manager-split-count">${done}</span> 段已分句`}</p>
  ${bank==='toefl'?act('filter-missing',`缺音频 ${missing} 条`,'btn small','','aria-pressed="'+(managerFilter==='missing')+'"'):''}</div>
  <label class="manager-filter" for="asset-filter">筛选 <select id="asset-filter">${Object.entries(filters).map(([value,text])=>`<option value="${value}" ${value===managerFilter?'selected':''}>${text}</option>`).join('')}</select></label></div>
  ${visible.length?`<ul class="manager-assets">${visible.map(asset=>{
   const rec=recordFor(asset);
   const name=asset.kind==='part'?catalogEntry().name:asset.path;
-  const type=asset.kind==='part'?'听力 · '+catalogEntry().type:groups.find(group=>group.id===asset.group).type;
+  const type=asset.kind==='part'?'听力 · '+catalogEntry().type:audioKind(asset)+(isSpeakingCatalog()?(asset.kind==='group'?' · 题组音频':' · 小题音频'):'');
   const expanded=rec.uploaded&&managerOpenAsset===asset.key;
   const summary=`<span class="asset-summary"><span class="asset-title"><span class="asset-path">${esc(name)}</span>${assetStatus(rec)}</span><span class="asset-file">${esc(type)}<span class="asset-job" role="status" data-transcript-job="${asset.key}" ${transcriptJobLabel(asset.key)?'':'hidden'}>${transcriptJobLabel(asset.key)}</span></span></span>`;
   return `<li class="manager-asset" data-asset-row="${asset.key}" data-expanded="${expanded}"><div class="asset-row-head">
@@ -932,17 +975,20 @@ function ownerAudio(asset){
  const rec=recordFor(asset);
  const editOriginal=bank==='toefl'&&screen==='recording'&&!rec.result;
  if(!rec.uploaded&&!rec.original&&!editOriginal)return '';
- return `<section class="owner-audio" id="owner-audio" tabindex="-1"><h3>${asset.kind==='part'?'Part 共用音频':asset.kind==='group'?'题组音频':'题目音频'}</h3>
- ${rec.uploaded?`${filePlayer(asset)}<div class="owner-tools">${assetButtons(asset)}${audioStatus(rec.result?`已分句 · ${rec.result.rows.length} 句`:'未分句',!!rec.result)}</div>`:audioStatus('缺音频')}
- ${editOriginal?`<div class="tts-recording-original"><label for="recording-audio-original">音频原文</label><textarea class="source-text" id="recording-audio-original" data-asset="${asset.key}">${esc(rec.original)}</textarea></div>`:
+ const status=supportsTranscription(asset)?(rec.result?`已分句 · ${rec.result.rows.length} 句`:'未分句'):'有音频';
+ const textId=`recording-audio-original-${asset.key}`;
+ return `<section class="owner-audio" id="owner-audio-${asset.key}" tabindex="-1"><h3>${asset.kind==='part'?'Part 共用音频':asset.kind==='group'?'题组音频':'题目音频'}</h3>
+ ${rec.uploaded?`${filePlayer(asset)}<div class="owner-tools">${screen==='part'?'':assetButtons(asset)}${audioStatus(status,!!rec.result)}</div>`:audioStatus('缺音频')}
+ ${editOriginal?`<div class="tts-recording-original"><label for="${textId}">音频原文</label><textarea class="source-text" id="${textId}" data-recording-original data-asset="${asset.key}">${esc(rec.original)}</textarea></div>`:
  rec.original?`<details class="owner-original"><summary>音频原文</summary><p>${esc(rec.original)}</p></details>`:''}</section>`;
 }
 function renderToeflPart(){
- const group=groups.find(item=>item.id===groupId);
- const shared=audioAssets.find(asset=>asset.kind==='group'&&asset.group===groupId);
- const question=audioAssets.find(asset=>asset.kind==='question'&&asset.group===groupId&&asset.question===questionNo);
+ const currentGroups=currentToeflGroups();
+ const group=currentGroups.find(item=>item.id===groupId)??currentGroups[0];
+ const shared=audioAssets.find(asset=>asset.kind==='group'&&asset.group===group.id);
+ const question=audioAssets.find(asset=>asset.kind==='question'&&asset.group===group.id&&asset.question===questionNo);
  $('content').innerHTML=`<div class="part-layout">
- <nav class="card group-list" aria-label="题组">${groups.map(item=>`<button type="button" data-act="choose-group" data-group="${item.id}" aria-current="${item.id===groupId}"><b>题组 #${item.id}</b><small>${item.type}</small></button>`).join('')}</nav>
+ <nav class="card group-list" aria-label="题组">${currentGroups.map(item=>`<button type="button" data-act="choose-group" data-group="${item.id}" aria-current="${item.id===groupId}"><b>题组 #${item.id}</b><small>${item.type}</small></button>`).join('')}</nav>
  <section class="card part-detail" aria-labelledby="group-title"><h2 id="group-title">${group.type}</h2>
  <ol class="group-stems">${group.stems.map(text=>`<li>${esc(text)}</li>`).join('')}</ol>
  ${shared?ownerAudio(shared):''}
@@ -954,11 +1000,12 @@ function locateAsset(asset){
  if(asset.bank==='ielts'){
   questionNo=1;
  }else{
+  setToeflSection(asset.section??'listening');
   groupId=asset.group;
   questionNo=asset.question||1;
  }
  setScreen('part');
- const target=$('owner-audio');
+ const target=$(`owner-audio-${asset.key}`);
  target?.focus({preventScroll:true});
  target?.scrollIntoView({block:'center'});
 }
@@ -1054,10 +1101,13 @@ function renderEditor(){
  </div>`;
  $('footer').innerHTML=`<div class="footer-actions">${act('save-editor','确定','btn primary','check')}</div>`;
 }
+function audioWorkspaceBack(action){
+ const labels={manager:'返回音频管理',part:'返回题目管理',recording:'返回修改录题',editor:'返回编辑题库'};
+ return act(action,labels[returnScreen]??labels.manager,'btn audio-back-btn','left');
+}
 function renderAudioWorkspaceHead({title='音频转写',back='back-editor'}={}){
- const backLabel={manager:'返回音频列表',part:'返回题目管理',recording:'返回修改录题',editor:'返回编辑题库'}[returnScreen];
  const tag=screen==='result'?resultTag():'';
- $('head').innerHTML=`<div class="audio-page-header"><div class="bread">${act(back,backLabel,'link-button','left')}</div>
+ $('head').innerHTML=`<div class="audio-page-header"><div class="bread">${audioWorkspaceBack(back)}</div>
  <div class="title-line"><h1 id="audio-screen-title" tabindex="-1">${title}</h1><div id="title-tag">${tag}</div></div>
  <p class="title-sub">${esc(catalogEntry().name)} <span aria-hidden="true">／</span> ${activeAsset.path}</p></div>`;
 }
@@ -1737,6 +1787,8 @@ document.addEventListener('click',e=>{
  if(row&&!trigger)selectRow(Number(row.dataset.row));
  if(!trigger||trigger.disabled)return;
  const action=trigger.dataset.act,id=Number(trigger.dataset.id),r=rows.find(x=>x.id===id),i=rows.indexOf(r);
+ const catalogSection=trigger.closest('[data-catalog-section]')?.dataset.catalogSection;
+ if(catalogSection)setToeflSection(catalogSection);
  if(e.target.closest('#menu'))hideMenu();
  switch(action){
   case 'bank-ielts':switchBank('ielts');break;
@@ -1993,7 +2045,7 @@ function renderTtsWorkspace(){
  $('head').innerHTML=`<div class="tts-page-head"><div class="tts-page-heading">
   <div class="title-line"><h1 id="audio-screen-title" tabindex="-1">${hasAudio?'生成替换音频':'生成音频'}</h1></div>
   <p class="title-sub">${esc(catalogEntry().name)} <span aria-hidden="true">／</span> ${esc(asset.path)}</p>
- </div><div class="tts-head-actions">${act('tts-back','返回音频列表','link-button','left')}
+ </div><div class="tts-head-actions">${audioWorkspaceBack('tts-back')}
  <div class="footer-actions" id="tts-actions"></div></div></div>`;
  $('content').innerHTML=`<div class="tts-layout" data-form="${ttsDraft.form}">
    <section class="card tts-card tts-playback-card" aria-labelledby="tts-preview-title">
@@ -2261,8 +2313,9 @@ loadIelts();
 if(location.hash==='#editor'){
  selectAsset(assetByKey.get('ielts'));
  setScreen('editor');
-}else if(location.hash==='#audio'){
+}else if(location.hash==='#audio'||location.hash==='#speaking-audio'){
  bank='toefl';
+ if(location.hash==='#speaking-audio')setToeflSection('speaking');
  openAudioManager();
 }else{
  bank=location.hash==='#toefl'?'toefl':'ielts';
