@@ -725,9 +725,13 @@ function assetButtons(asset,{locate=false}={}){
 function assetStatus(record){
  const state=assetState(record);
  const style={missing:'amber',none:'neutral',original:'original',split:'green'}[state];
- return `<span class="pill asset-status ${style}">${state==='missing'?'缺音频':assetStates[state]}</span>`;
+ return `<span class="pill asset-status ${style}">${managerStatusLabels()[state]}</span>`;
 }
-const assetStates={none:'无原文',original:'有原文',split:'已分句'};
+const ieltsStatusLabels={none:'无原文',original:'有原文',split:'已分句'};
+const toeflStatusLabels={missing:'缺音频',none:'缺原文',original:'未分句',split:'已分句'};
+function managerStatusLabels(){
+ return bank==='toefl'?toeflStatusLabels:ieltsStatusLabels;
+}
 function assetState(record){
  if(!record.uploaded)return 'missing';
  if(record.result)return 'split';
@@ -808,7 +812,7 @@ function setManagerFilter(value){
 function renderAudioManager(){
  const assets=managerAssets();
  const missing=assets.filter(asset=>!recordFor(asset).uploaded).length;
- const filters=bank==='toefl'?{all:'全部',missing:'缺音频',...assetStates}:{all:'全部',...assetStates};
+ const filters={all:'全部',...managerStatusLabels()};
  const done=assets.filter(asset=>recordFor(asset).result).length;
  const visible=managerFilter==='all'?assets:assets.filter(asset=>assetState(recordFor(asset))===managerFilter);
  $('head').innerHTML=`<div class="manager-heading"><div><h1 id="manager-title">音频管理</h1><p class="title-sub">${esc(catalogEntry().name)}</p></div>
