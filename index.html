@@ -315,25 +315,39 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
 .tts-summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .tts-summary .btn[aria-pressed=true]{background:#fff4dd;border-color:#eed7ab;color:#875523}
 .tts-page .drawer-head{padding-block:9px 12px}
-.tts-page .audio-page-header,.tts-page .content{max-width:960px}
+.tts-page .audio-page-header,.tts-page .content{max-width:1440px}
 .tts-page .title-line{margin-top:3px}
 .tts-page .title-line h1{font-size:24px}
 .tts-page .drawer-body{display:block;overflow:auto;padding-block:18px 24px}
 .tts-page .content{display:block}
+.tts-layout{display:grid;grid-template-columns:minmax(208px,.57fr) minmax(350px,1.4fr) minmax(310px,1fr);gap:14px;align-items:start}
 .tts-card{min-width:0}
+.tts-preview-card,.tts-queue{position:sticky;top:0}
+.tts-preview-card>header,.tts-queue h2{padding:13px 16px;border-bottom:1px solid var(--line)}
+.tts-queue{max-height:calc(100dvh - 140px);overflow:auto}
+.tts-queue-list{list-style:none;margin:0;padding:5px 7px 7px}
+.tts-queue-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;align-items:center;width:100%;padding:8px 8px;text-align:left;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink)}
+.tts-queue-item strong{font-size:13px;overflow-wrap:anywhere}
+.tts-queue-item .asset-status{margin:0}
+.tts-queue-item .asset-file{grid-column:1/-1;font-size:11px;margin-top:0}
+.tts-queue-item[aria-current=true]{background:#edf4ff;border-color:#cbdcff;color:var(--blue-dark);cursor:default}
+.tts-queue-item:enabled:hover:not([aria-current=true]){background:#f2f6fc}
+.tts-queue-item[aria-current=true]:disabled{opacity:1}
+@media(max-width:1120px){.tts-layout{grid-template-columns:minmax(0,1.2fr) minmax(270px,1fr)}.tts-queue{display:none}}
+@media(max-width:760px){.tts-layout{grid-template-columns:minmax(0,1fr);gap:12px}.tts-preview-card{position:static}}
 .tts-section{padding:14px 20px;border-top:1px solid var(--line)}
 #tts-config .tts-section:first-child{border-top:0}
 .tts-card h2{font-size:15px}
 .tts-card textarea,.tts-card select,.tts-card input[type=number]{width:100%;padding:7px 10px;border:1px solid #dbe3ef;border-radius:7px;background:#fff;color:var(--ink)}
 .tts-card textarea{display:block;resize:vertical;line-height:1.6}
-#tts-original{min-height:62px;max-height:212px}
+#tts-original{min-height:76px;max-height:245px}
 .tts-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
-.tts-form-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);gap:10px 14px;align-items:start;margin:9px 0 0;padding:0;border:0}
+.tts-form-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(142px,.85fr);gap:10px 12px;align-items:start;margin:9px 0 0;padding:0;border:0}
 .tts-form-fields.dialogue{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tts-form-fields label{display:grid;gap:4px;min-width:0;color:var(--text);font-size:12px;font-weight:600}
 .tts-form-fields select,.tts-form-fields input{font-size:14px;font-weight:400;min-height:36px}
 .tts-rate{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap}
-.tts-rate input[type=number]{width:75px}
+.tts-rate input[type=number]{width:66px}
 .tts-voice-grid{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
 .tts-cues .tts-section-head{margin-bottom:6px}
 .tts-cue-list{display:grid;gap:7px;max-height:260px;overflow:auto;padding:4px 4px 4px 2px;scrollbar-width:thin}
@@ -342,11 +356,16 @@ dialog{width:min(100% - 30px,490px);max-height:calc(100dvh - 30px);border:1px so
 .tts-cue .icon-btn{width:32px;height:34px}
 .tts-review{display:flex;align-items:center;gap:7px;margin-top:8px}
 .tts-player-heading{display:flex;align-items:center;gap:7px;margin-bottom:7px}
-.tts-audition audio{display:block;width:100%;height:38px}
+.tts-audition audio{display:block;width:100%;height:40px}
+.tts-preview-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.tts-preview-status .file-mark{width:30px;height:30px;border-radius:7px}
+.tts-current-audio .file-player{flex-wrap:wrap;gap:7px}
+.tts-current-audio .file-player audio{flex:1 1 180px}
 .tts-current-audio h2{margin-bottom:7px}
 .tts-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 14px;padding-block:12px;background:#fbfcfe;border-radius:0 0 11px 11px}
 .tts-actions .footer-actions{margin-left:auto}
 .tts-validation{margin:0;color:var(--muted);font-size:12px}
+@media(min-width:761px) and (max-width:1240px){.tts-form-fields.single{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:580px){
  .tts-page .drawer-body{padding-block:12px 18px}
  .tts-section{padding-inline:13px}
@@ -753,6 +772,7 @@ function transcriptJobLabel(key){
  return state==='running'?'AI 转写中':state==='ready'?'转写完成，待校正':'';
 }
 function updateManagerJob(key){
+ if(screen==='tts'){renderTtsQueue();return}
  if(screen!=='manager')return;
  const asset=assetByKey.get(key);
  if(asset.bank!==bank)return;
@@ -1866,37 +1886,62 @@ const demoVoices=[
  {label:'中年教师女声',name:'Mel'}
 ];
 let ttsDraft=null,locatedFromManager=false;
+const ttsDrafts=new Map();
 const audioKind=asset=>groups.find(group=>group.id===asset.group).type;
 const toeflAudioAssets=audioAssets.filter(asset=>asset.bank==='toefl').sort((a,b)=>a.group-b.group||(a.question||0)-(b.question||0));
-function openTts(asset){
- const record=recordFor(asset);
- if(!record.original.trim())return;
+function createTtsDraft(asset,record){
  const prior=record.generated;
  const savedDialogue=prior?.original===record.original?prior.dialogue:null;
  const savedRoles=[...new Set((savedDialogue||[]).map(cue=>cue.speaker).filter(Boolean))];
  const roles=[savedRoles[0]||'角色 A',savedRoles[1]||'角色 B'];
  const cues=(savedDialogue||[]).map(cue=>({speaker:!cue.speaker?'narrator':cue.speaker===roles[0]?'first':'second',text:cue.text}));
- returnScreen=screen;
- if(screen==='manager')managerScrollTop=$('body').scrollTop;
- if(activeAsset!==asset){activeAsset=asset;data=null;}
- ttsDraft={asset,original:record.original,form:prior?.form??(audioKind(asset)==='Short Conversation'?'dialogue':'single'),
+ return {asset,original:record.original,form:prior?.form??(audioKind(asset)==='Short Conversation'?'dialogue':'single'),
   voices:{single:'0',first:'4',second:'3',narrator:'1',...prior?.voices},rate:prior?.rate??150,
   cues,roles,reviewed:!!savedDialogue,busy:false,candidate:null};
+}
+function openTts(asset){
+ const record=recordFor(asset);
+ if(!record.original.trim())return;
+ if(screen==='tts'){
+  if(ttsDraft.busy||ttsDraft.asset===asset)return;
+  ttsDrafts.set(ttsDraft.asset.key,ttsDraft);
+ }else{
+  returnScreen=screen;
+  if(screen==='manager')managerScrollTop=$('body').scrollTop;
+ }
+ if(activeAsset!==asset){activeAsset=asset;data=null;}
+ ttsDraft=ttsDrafts.get(asset.key)??createTtsDraft(asset,record);
  setScreen('tts');
 }
 function leaveTts(){
  if(!ttsDraft)return;
  ttsDraft=null;
+ ttsDrafts.clear();
  returnToAudioOwner('open-tts');
+}
+function renderTtsQueue(){
+ const queue=$('tts-queue');
+ const scroll=queue.scrollTop;
+ queue.innerHTML=`<h2 id="tts-queue-title">题库音频</h2><ul class="tts-queue-list">${toeflAudioAssets.map(asset=>{
+  const record=recordFor(asset), current=asset===ttsDraft.asset;
+  const disabled=current||ttsDraft.busy||!record.original.trim();
+  const title=record.original.trim()?'':'title="请先保存音频原文"';
+  return `<li><button type="button" class="tts-queue-item" data-act="open-tts" data-asset="${asset.key}" aria-current="${current}" ${disabled?'disabled':''} ${title}><strong>${asset.path}</strong>${assetStatus(record)}<span class="asset-file">${audioKind(asset)}</span></button></li>`;
+ }).join('')}</ul>`;
+ queue.scrollTop=scroll;
 }
 function renderTtsWorkspace(){
  const asset=ttsDraft.asset,hasAudio=recordFor(asset).uploaded;
  renderAudioWorkspaceHead({title:hasAudio?'生成替换音频':'生成音频',back:'tts-back'});
- $('content').innerHTML=`<article class="card tts-card" aria-label="音频生成">
-  <div id="tts-config"></div>
-  ${hasAudio?`<section class="tts-section tts-current-audio" aria-labelledby="tts-current-title"><h2 id="tts-current-title">当前使用的音频</h2>${filePlayer(asset)}</section>`:''}
-  <section class="tts-section tts-audition" id="tts-preview" hidden></section>
-  <div class="tts-section tts-actions" id="tts-actions"></div></article>`;
+ $('content').innerHTML=`<div class="tts-layout">
+  <nav class="card tts-card tts-queue" id="tts-queue" aria-labelledby="tts-queue-title"></nav>
+  <article class="card tts-card" id="tts-config" aria-label="音频原文和朗读设置"></article>
+  <article class="card tts-card tts-preview-card" aria-labelledby="tts-preview-title">
+   <header><h2 id="tts-preview-title">试听与使用</h2></header>
+   ${hasAudio?`<section class="tts-section tts-current-audio" aria-labelledby="tts-current-title"><h2 id="tts-current-title">当前使用的音频</h2>${filePlayer(asset)}</section>`:''}
+   <section class="tts-section tts-audition" id="tts-preview"></section>
+   <div class="tts-section tts-actions" id="tts-actions"></div>
+  </article></div>`;
  renderTtsConfig();
 }
 function ttsVoiceField(label,key){
@@ -1928,6 +1973,7 @@ function renderTtsConfig(){
   ${act('tts-remove-cue',icon('trash','small-ico'),'icon-btn','',`data-cue="${i}" aria-label="删除第 ${i+1} 行台词" ${d.busy?'disabled':''}`)}</div>`).join('')}
   </div><label class="tts-review"><input type="checkbox" id="tts-reviewed" ${d.reviewed?'checked':''} ${d.busy?'disabled':''}> 已核验角色和台词</label></section>`:''}`;
  resizeTtsOriginal();
+ renderTtsQueue();
  updateTtsConfig();
 }
 function ttsInputProblem(d){
@@ -1946,8 +1992,7 @@ function updateTtsConfig(){
  if(preview.dataset.status!==status){
   preview.querySelector('audio')?.pause();
   preview.dataset.status=status;
-  preview.hidden=status==='empty';
-  preview.innerHTML=d.busy?'<div class="inline-task" role="status"><span class="task-spinner" aria-hidden="true"></span> 正在生成音频…</div>':d.candidate?`<div class="tts-player-heading"><h2>试听新音频</h2><span class="pill neutral">示例音频</span></div><audio controls preload="metadata" aria-label="试听新音频" src="${demoSampleURL(d.asset)}"></audio>`:'';
+  preview.innerHTML=d.busy?'<div class="inline-task" role="status"><span class="task-spinner" aria-hidden="true"></span> 正在生成音频…</div>':d.candidate?`<div class="tts-player-heading"><h2>试听新音频</h2><span class="pill neutral">示例音频</span></div><audio controls preload="metadata" aria-label="试听新音频" src="${demoSampleURL(d.asset)}"></audio>`:`<div class="tts-preview-status"><span class="file-mark">${icon('wave','small-ico')}</span>尚未生成音频</div>`;
   if(d.candidate)preview.querySelector('audio').playbackRate=d.candidate.rate/150;
  }
  const note=d.busy?'':ttsInputProblem(d);
